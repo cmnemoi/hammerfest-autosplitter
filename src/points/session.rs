@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec;
 
-use hammerfest_core::{Actions, Command, Policy, State, TimerState};
+use hammerfest_core::{Actions, Command, GameEnd, Policy, State, TimerState};
 
 use crate::display::Variable;
 use crate::game::PointsGame;
@@ -56,7 +56,7 @@ impl Session {
     ) -> Turn {
         if let Some(state) = read {
             if self.current_game.gives_way_to(&state) {
-                self.points = (chosen_mode() == Mode::Points).then(PointsGame::default);
+                self.start_a_game(chosen_mode());
             }
             self.current_game.follow(&state);
         }
@@ -65,7 +65,7 @@ impl Session {
         let commands = actions.commands();
         let commands = commands.iter().map(Order::Timer);
         let orders = match (&mut self.points, read) {
-            (Some(points), Some(state)) => {
+            (Some(points), Some(state)) if !points.is_over() => {
                 points.read(&state);
                 let mut orders = Vec::new();
                 // A split copies the variables into the row it closes: the
@@ -81,6 +81,15 @@ impl Session {
             _ => commands.collect(),
         };
         Turn { actions, orders }
+    }
+
+    fn start_a_game(&mut self, mode: Mode) {
+        let (game_end, points) = match mode {
+            Mode::Race => (GameEnd::ResetsTheTimer, None),
+            Mode::Points => (GameEnd::KeepsTheTable, Some(PointsGame::default())),
+        };
+        self.policy.set_game_end(game_end);
+        self.points = points;
     }
 }
 

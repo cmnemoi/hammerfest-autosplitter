@@ -16,7 +16,7 @@ over this page when the two differ.
 | `points::the-score-is-read-or-unknown` | done |
 | `points::the-mode-is-a-choice` | done |
 | `points::a-level-holds-the-points-won-in-it` | done |
-| `points::a-game-over-leaves-the-table` | todo |
+| `points::a-game-over-leaves-the-table` | done |
 | `points::a-game-that-ends-can-be-the-record` | todo |
 | `points::the-record-is-the-highest-total` | todo |
 | `points::the-best-of-each-level-is-kept` | todo |
@@ -173,6 +173,10 @@ asked for one more row: a game that sends the player back.
 | A | `points.end::the-corpse-still-reads` | the mode that is over stays readable, with a plausible total | the total no longer moves |
 | A | `points.end::the-player-resets-by-hand` | the player resets the timer during a game | no start before the next game, and the game still counts |
 | A | `points.end::the-splits-run-out` | a splits file with fewer segments than the game has levels | the total goes on, and the game still counts |
+
+Mutation: 20 mutants in the change, 19 caught, 1 that does not compile. Over the
+whole tick of the policy, 2 survive, in a line older than this lot: no test
+sees the clock of the player restart with a new process.
 
 ### `points::a-game-that-ends-can-be-the-record`: a game that ends can be the record
 

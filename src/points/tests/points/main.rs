@@ -6,5 +6,6 @@ mod livesplit;
 mod player;
 mod random;
 
+mod ends;
 mod levels;
 mod mode;

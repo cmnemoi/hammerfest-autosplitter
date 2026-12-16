@@ -14,13 +14,21 @@ pub struct PointsGame {
     total: Total,
     /// The row of the table the player is filling, once they are on a level.
     row: Option<Row>,
+    is_over: bool,
 }
 
 impl PointsGame {
+    /// The elevator ends a game, and so does a game over. What the game says
+    /// past that point is not followed any more.
+    pub fn is_over(&self) -> bool {
+        self.is_over
+    }
+
     /// Reads the game, up to the last point won in the level the player
     /// leaves.
     pub fn read(&mut self, state: &State) {
         self.total.read(state.score);
+        self.is_over = state.game_over;
         self.give_the_total_to_its_level(state);
     }
 
@@ -38,7 +46,7 @@ impl PointsGame {
                 Some(row) => row.level = level,
                 None => self.row = Some(Row::found(level, self.total.believed)),
             },
-            GameEvent::ElevatorEntered => {}
+            GameEvent::ElevatorEntered => self.is_over = true,
         }
         self.give_the_total_to_its_level(state);
     }

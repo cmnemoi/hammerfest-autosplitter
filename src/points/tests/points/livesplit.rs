@@ -41,6 +41,10 @@ impl LiveSplit {
         }
     }
 
+    pub fn reset(&mut self) {
+        self.run(Command::Reset);
+    }
+
     fn run(&mut self, command: Command) {
         match command {
             Command::Reset => {

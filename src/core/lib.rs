@@ -22,4 +22,4 @@ pub use command::{Command, Commands};
 pub use end_sequence::EndSequence;
 pub use level::{Level, World};
 pub use pacing::Pacing;
-pub use policy::{duration_ms, Actions, GameEvent, Policy, State, TimerState};
+pub use policy::{duration_ms, Actions, GameEnd, GameEvent, Policy, State, TimerState};

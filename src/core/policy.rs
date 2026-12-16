@@ -125,8 +125,21 @@ const STALE_TICKS: u32 = 90;
 /// Ticks without a valid read before a game counts as abandoned.
 const LOST_BEFORE_RESET: u32 = 240;
 
+/// What a game that ends before the elevator does to the timer.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Default)]
+pub enum GameEnd {
+    /// The run failed: nobody wants its times.
+    #[default]
+    ResetsTheTimer,
+    /// The table stays on the screen until the next game starts.
+    KeepsTheTable,
+}
+
 #[derive(Default)]
 pub struct Policy {
+    game_end: GameEnd,
+    /// The timer may still show the table of a game that is over.
+    table_is_kept: bool,
     /// The last confirmed state, the one we acted on.
     prev: Option<State>,
     /// The previous read, not confirmed yet.
@@ -191,8 +204,21 @@ impl Policy {
         Self::default()
     }
 
+    /// Chooses what the end of the current game does to the timer.
+    pub fn set_game_end(&mut self, game_end: GameEnd) {
+        self.game_end = game_end;
+    }
+
     /// One tick. `read` is None when no game could be read.
     pub fn tick(&mut self, timer: TimerState, read: Option<State>) -> Actions {
+        let actions = self.decide_one_tick(timer, read);
+        if actions.start {
+            self.table_is_kept = false;
+        }
+        actions
+    }
+
+    fn decide_one_tick(&mut self, timer: TimerState, read: Option<State>) -> Actions {
         let Some(now) = read else {
             return self.no_game(timer);
         };
@@ -216,9 +242,7 @@ impl Policy {
             // A finished run must survive its own end. Game over arrives
             // fourteen seconds after the elevator, and a reset here would
             // erase the run on the finish line.
-            if timer == TimerState::Running && !self.finished {
-                actions.reset = true;
-            }
+            actions.reset = self.end_resets(timer);
             self.forget();
             actions.drop_resolution = true;
             return actions;
@@ -255,6 +279,11 @@ impl Policy {
             // Where the last game left each world means nothing in this one.
             // `prev` stays: `decide` needs its clock to restart the run.
             self.route = Route::default();
+            // With a table to erase, the new origin restarts the timer, and
+            // `decide` must not do it a second time.
+            if self.table_is_kept {
+                self.prev = None;
+            }
         }
         self.duration_seen = now.duration_ms;
 
@@ -282,6 +311,10 @@ impl Policy {
             self.finished = false;
             self.finish_time_ms = None;
             if self.launched && timer == TimerState::NotRunning {
+                actions.start = true;
+            }
+            if self.table_is_kept && matches!(timer, TimerState::Running | TimerState::Ended) {
+                actions.reset = true;
                 actions.start = true;
             }
         }
@@ -368,11 +401,25 @@ impl Policy {
             // would send LiveSplit a reset per tick for as long as no game
             // comes back. The only way to miss it is an `Unknown` timer state
             // on that exact tick, which the runtime does not produce.
-            if self.lost == LOST_BEFORE_RESET && timer == TimerState::Running && !self.finished {
-                actions.reset = true;
+            if self.lost == LOST_BEFORE_RESET {
+                actions.reset = self.end_resets(timer);
             }
         }
         actions
+    }
+
+    /// The game is over. Does that reset the timer, or leave its table on the
+    /// screen for the next game to erase?
+    ///
+    /// @spec points::a-game-over-leaves-the-table
+    fn end_resets(&mut self, timer: TimerState) -> bool {
+        match self.game_end {
+            GameEnd::ResetsTheTimer => timer == TimerState::Running && !self.finished,
+            GameEnd::KeepsTheTable => {
+                self.table_is_kept = true;
+                false
+            }
+        }
     }
 
     /// Forgets the game, but **not** that the run is finished.

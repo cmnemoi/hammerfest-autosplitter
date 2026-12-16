@@ -1,7 +1,7 @@
 //! A player in front of the game and of LiveSplit, and what they see.
 
-use hammerfest_core::{EndSequence, Level, State, World};
-use hammerfest_points::{Mode, Session};
+use hammerfest_core::{Command, EndSequence, Level, State, World};
+use hammerfest_points::{Mode, Order, Session};
 
 use crate::livesplit::{LiveSplit, Variables};
 
@@ -42,6 +42,29 @@ pub fn dimension(id: i64) -> Level {
     Level::new(World::Deepnight, id)
 }
 
+/// The state of a game in the frame its first level appears.
+fn a_new_game(level: Level, score: Option<i64>) -> State {
+    State {
+        level,
+        chrono_ms: BLACK_SCREEN_MS,
+        frame_timer: 1_000 + BLACK_SCREEN_MS,
+        end_sequence: EndSequence::NONE,
+        score,
+        ..State::default()
+    }
+}
+
+/// The same state, some readings later.
+fn after(readings: usize, state: State) -> State {
+    let elapsed_ms = readings as i64 * TICK_MS;
+    State {
+        chrono_ms: state.chrono_ms + elapsed_ms,
+        frame_timer: state.frame_timer + elapsed_ms,
+        duration_ms: state.duration_ms + elapsed_ms,
+        ..state
+    }
+}
+
 impl Player {
     pub fn turns_the_mode_on(mut self) -> Self {
         self.mode = Mode::Points;
@@ -53,13 +76,53 @@ impl Player {
         self
     }
 
+    /// A splits file of another length.
+    pub fn with_segments(mut self, segments: usize) -> Self {
+        self.livesplit = LiveSplit::with_segments(segments);
+        self
+    }
+
+    pub fn resets_by_hand(mut self) -> Self {
+        self.livesplit.reset();
+        self
+    }
+
     /// The menus, then a game from its first level.
     pub fn starts_a_game(self) -> Self {
         self.waits_in_the_menus().joins_a_game_in(level(0), 0)
     }
 
-    pub fn waits_in_the_menus(mut self) -> Self {
+    pub fn waits_in_the_menus(self) -> Self {
+        self.waits_without_a_game(READINGS_THAT_CONFIRM)
+    }
+
+    pub fn waits_without_a_game(mut self, readings: usize) -> Self {
         self.game = None;
+        self.plays_for(readings)
+    }
+
+    /// The game runs all the same, and the module does not see it.
+    pub fn loses_sight_of_the_game_for(mut self, readings: usize) -> Self {
+        let game = self.game.take();
+        self = self.plays_for(readings);
+        self.game = game.map(|state| after(readings, state));
+        self
+    }
+
+    /// A game is there, and its first level is not shown yet.
+    pub fn waits_behind_a_black_screen(mut self) -> Self {
+        for _ in 0..READINGS_THAT_CONFIRM {
+            self.game = Some(State {
+                locked: true,
+                ..a_new_game(level(0), Some(0))
+            });
+            self = self.plays_for(1);
+        }
+        self
+    }
+
+    pub fn sees_the_first_level_appear(mut self) -> Self {
+        self.game = Some(a_new_game(level(0), Some(0)));
         self.plays_for(READINGS_THAT_CONFIRM)
     }
 
@@ -69,15 +132,7 @@ impl Player {
     }
 
     fn finds_a_game(mut self, level: Level, score: Option<i64>) -> Self {
-        let chrono_ms = BLACK_SCREEN_MS;
-        self.game = Some(State {
-            level,
-            chrono_ms,
-            frame_timer: 1_000 + chrono_ms,
-            end_sequence: EndSequence::NONE,
-            score,
-            ..State::default()
-        });
+        self.game = Some(a_new_game(level, score));
         self.plays_for(READINGS_THAT_CONFIRM)
     }
 
@@ -150,11 +205,7 @@ impl Player {
             for order in turn.orders {
                 self.livesplit.obey(order);
             }
-            if let Some(state) = &mut self.game {
-                state.chrono_ms += TICK_MS;
-                state.frame_timer += TICK_MS;
-                state.duration_ms += TICK_MS;
-            }
+            self.game = self.game.map(|state| after(1, state));
         }
         self
     }
@@ -165,6 +216,27 @@ impl Player {
             Some(text),
             "{name}"
         );
+        self
+    }
+
+    /// Everything the timer was asked, its clock left out.
+    pub fn then_the_timer_was_asked(self, expected: &[Command]) -> Self {
+        let asked: Vec<Command> = self
+            .livesplit
+            .orders
+            .iter()
+            .filter_map(|order| match order {
+                Order::Timer(Command::PauseGameTime | Command::SetGameTime(_)) => None,
+                Order::Timer(command) => Some(*command),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(asked, expected);
+        self
+    }
+
+    pub fn then_the_table_is_empty(self) -> Self {
+        assert!(self.livesplit.rows.is_empty());
         self
     }
 
