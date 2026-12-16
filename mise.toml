@@ -3,7 +3,7 @@ uv = "latest"
 # Pinned, because a hook that changes under you is a hook you stop trusting.
 pre-commit = "4.6.2"
 # The prebuilt binary, not the `cargo:` backend, which compiles it from source.
-"ubi:taiki-e/cargo-llvm-cov" = "0.9.1"
+"github:taiki-e/cargo-llvm-cov" = "0.9.1"
 
 [settings]
 idiomatic_version_file_enable_tools = ["rust", "python"]
