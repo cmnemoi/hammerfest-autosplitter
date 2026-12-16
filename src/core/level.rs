@@ -79,6 +79,11 @@ pub struct Route {
 }
 
 impl Route {
+    /// The level the player is on, once they were placed on one.
+    pub fn here(&self) -> Option<Level> {
+        self.here
+    }
+
     /// The player is read on `level`. Is that a crossing?
     ///
     /// Back in a world, the game first shows the level the player left it

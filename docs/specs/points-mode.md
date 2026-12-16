@@ -106,6 +106,8 @@ The points of a level are the last total read in it, less the last total read
 before it. They are published before the split that closes the level, so that
 LiveSplit writes them on its row. Then the count of the next level starts.
 
+A row is what one split closes. A move that makes no split makes no row.
+
 **The sum of the levels is always the total of the game.** No point is lost,
 and none is counted twice.
 
@@ -125,6 +127,7 @@ the variables.
 | I | `points.level::thousands-are-spaced` | 1 234 567 points | `1 234 567` |
 | E | `points.level::unknown-at-the-crossing` | the score cannot be read while the level changes | the last total read is used |
 | E | `points.level::found-in-the-middle` | the module starts while the player is in level 12 | the total is shown, level 12 shows `-`, and level 13 counts |
+| A | `points.level::sent-back` | a community game sends the player from 10 back to 5, then they reach 6 | no split closes 10: one single row holds the points of both |
 | A | `points.level::points-are-taken-back` | a community game takes 2 000 points back | the level shows `−2 000`, and the sum still holds |
 | A | `points.level::one-false-zero` | one single reading of 0 in the middle of a game | nothing moves: a lower total must be read twice |
 | A | `points.level::the-flash-of-the-entrance` | on the way out of a dimension, the game shows its entrance for 60 ms | no row is made for it |

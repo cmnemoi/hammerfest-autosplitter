@@ -4,5 +4,7 @@
 
 mod livesplit;
 mod player;
+mod random;
 
+mod levels;
 mod mode;

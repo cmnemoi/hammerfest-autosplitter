@@ -91,6 +91,20 @@ pub struct Actions {
     /// The value is absolute. A late start corrects itself on the first read.
     /// That is what takes the heap scan off the critical path.
     pub real_time_ms: Option<i64>,
+    /// What the player just did. Not an order: the timer never hears of it.
+    pub event: Option<GameEvent>,
+}
+
+/// What the player did in the game, whatever state the timer is in.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum GameEvent {
+    /// They left a level for a later one, or for another world.
+    LevelCrossed { entered: Level },
+    /// They are on this level, and no crossing led there: the game was just
+    /// found, or it sent them back.
+    PlacedOn(Level),
+    /// They entered the elevator, and the run is over.
+    ElevatorEntered,
 }
 
 impl Actions {
@@ -293,6 +307,7 @@ impl Policy {
             && self.seen.is_some_and(|s| !s.end_sequence.started())
         {
             self.finished = true;
+            actions.event = Some(GameEvent::ElevatorEntered);
             // The sequence dates itself. So the split lands where the run
             // ended, not where we noticed it.
             self.finish_time_ms = actions
@@ -318,7 +333,11 @@ impl Policy {
         if self.seen.map(|s| s.level) == Some(now.level) {
             // The route follows every confirmed level, whatever the timer
             // says: the next crossing is measured from this one.
+            let left = self.route.here();
             let crossing = self.route.enter(now.level);
+            if !self.finished {
+                actions.event = self.event_of_a_move(left, crossing);
+            }
             self.decide(timer, &now, crossing, &mut actions);
             self.prev = Some(now);
         }
@@ -371,6 +390,19 @@ impl Policy {
         self.origin = None;
         self.launched = false;
         self.duration_seen = 0;
+    }
+
+    /// What the last confirmed level says of the player.
+    fn event_of_a_move(
+        &self,
+        left: Option<Level>,
+        crossing: Option<Crossing>,
+    ) -> Option<GameEvent> {
+        let here = self.route.here()?;
+        if crossing.is_some() {
+            return Some(GameEvent::LevelCrossed { entered: here });
+        }
+        (left != Some(here)).then_some(GameEvent::PlacedOn(here))
     }
 
     fn decide(

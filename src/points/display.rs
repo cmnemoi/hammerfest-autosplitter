@@ -16,6 +16,13 @@ impl Variable {
             text: points_or_dash(total),
         }
     }
+
+    pub fn level_points(points: Option<i64>) -> Self {
+        Self {
+            name: "Level points",
+            text: points_or_dash(points),
+        }
+    }
 }
 
 /// What stands for points nobody knows. A `0` would be a lie.

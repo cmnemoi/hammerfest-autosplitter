@@ -164,6 +164,7 @@ mod tests {
             skips: 2,
             drop_resolution: true,
             real_time_ms: Some(42),
+            event: None,
         };
 
         assert_eq!(

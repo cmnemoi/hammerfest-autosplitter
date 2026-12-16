@@ -15,7 +15,7 @@ over this page when the two differ.
 | --- | --- |
 | `points::the-score-is-read-or-unknown` | done |
 | `points::the-mode-is-a-choice` | done |
-| `points::a-level-holds-the-points-won-in-it` | todo |
+| `points::a-level-holds-the-points-won-in-it` | done |
 | `points::a-game-over-leaves-the-table` | todo |
 | `points::a-game-that-ends-can-be-the-record` | todo |
 | `points::the-record-is-the-highest-total` | todo |
@@ -153,10 +153,14 @@ Five tests more, and none survives.
 | I | `points.level::thousands-are-spaced` | 1 234 567 points | `1 234 567` |
 | E | `points.level::unknown-at-the-crossing` | the score cannot be read while the level changes | the last total read is used |
 | E | `points.level::found-in-the-middle` | the module starts while the player is in level 12 | the total is shown, level 12 shows `-`, and level 13 counts |
+| A | `points.level::sent-back` | a community game sends the player from 10 back to 5, then they reach 6 | no split closes 10: one single row holds the points of both |
 | A | `points.level::points-are-taken-back` | a community game takes 2 000 points back | the level shows `−2 000`, and the sum still holds |
 | A | `points.level::one-false-zero` | one single reading of 0 in the middle of a game | nothing moves: a lower total must be read twice |
 | A | `points.level::the-flash-of-the-entrance` | on the way out of a dimension, the game shows its entrance for 60 ms | no row is made for it |
 | A | `points.level::the-game-crosses-itself` | `nextLevel` writes 1, 0 then 10 in one frame | level 0 has one row, and its points |
+
+Mutation: 35 mutants, 24 caught, 11 that do not compile, none survives. The code
+asked for one more row: a game that sends the player back.
 
 ### `points::a-game-over-leaves-the-table`: a game over leaves the table on the screen
 

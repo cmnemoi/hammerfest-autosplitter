@@ -62,11 +62,24 @@ impl Session {
         }
 
         let actions = self.policy.tick(timer, read);
-        let mut orders: Vec<Order> = actions.commands().iter().map(Order::Timer).collect();
-        if let (Some(points), Some(state)) = (&mut self.points, read) {
-            points.read(&state);
-            orders.extend(points.variables().into_iter().map(Order::Show));
-        }
+        let commands = actions.commands();
+        let commands = commands.iter().map(Order::Timer);
+        let orders = match (&mut self.points, read) {
+            (Some(points), Some(state)) => {
+                points.read(&state);
+                let mut orders = Vec::new();
+                // A split copies the variables into the row it closes: the
+                // level left is shown before it, and the level entered after.
+                if let Some(event) = actions.event {
+                    orders.extend(points.closing_variables().into_iter().map(Order::Show));
+                    points.follow(event, &state);
+                }
+                orders.extend(commands);
+                orders.extend(points.current_variables().into_iter().map(Order::Show));
+                orders
+            }
+            _ => commands.collect(),
+        };
         Turn { actions, orders }
     }
 }

@@ -3,7 +3,7 @@
 use hammerfest_core::{EndSequence, Level, State, World};
 use hammerfest_points::{Mode, Session};
 
-use crate::livesplit::LiveSplit;
+use crate::livesplit::{LiveSplit, Variables};
 
 /// Two readings of the game in a row: the policy acts on a level read twice.
 const READINGS_THAT_CONFIRM: usize = 2;
@@ -35,6 +35,11 @@ pub fn a_player_for_points() -> Player {
 
 pub fn level(id: i64) -> Level {
     Level::new(World::Adventure, id)
+}
+
+/// A level of the parallel dimensions of the adventure.
+pub fn dimension(id: i64) -> Level {
+    Level::new(World::Deepnight, id)
 }
 
 impl Player {
@@ -106,6 +111,31 @@ impl Player {
         self
     }
 
+    pub fn takes_the_elevator(self) -> Self {
+        self.game_says(|state| {
+            state.end_sequence = EndSequence::from_cycles(EndSequence::FULL_CYCLES)
+        })
+    }
+
+    /// The last points come in the same reading as the elevator.
+    pub fn takes_the_elevator_with(self, total: i64) -> Self {
+        self.game_says(|state| {
+            state.score = Some(total);
+            state.end_sequence = EndSequence::from_cycles(EndSequence::FULL_CYCLES);
+        })
+    }
+
+    /// Something changes in the game, and is read one single time.
+    pub fn game_says_once(mut self, change: impl FnOnce(&mut State)) -> Self {
+        change(self.game.as_mut().expect("no game runs"));
+        self.plays_for(1)
+    }
+
+    pub fn forgets_the_orders(mut self) -> Self {
+        self.livesplit.orders.clear();
+        self
+    }
+
     /// Something changes in the game, and the module reads it long enough to
     /// trust it.
     pub fn game_says(mut self, change: impl FnOnce(&mut State)) -> Self {
@@ -138,8 +168,47 @@ impl Player {
         self
     }
 
+    /// The row of one segment, counted from zero.
+    pub fn then_row(self, index: usize) -> SeenRow {
+        let row = self.livesplit.rows.get(index);
+        SeenRow {
+            row: row.expect("LiveSplit has no such row").clone(),
+            player: self,
+        }
+    }
+
     pub fn then_sees_no_points(self) -> Self {
         assert!(self.livesplit.variables.is_empty());
         self
+    }
+}
+
+/// A row of the table, under the eyes of the player.
+pub struct SeenRow {
+    row: Variables,
+    player: Player,
+}
+
+impl SeenRow {
+    pub fn shows(self, name: &str, text: &str) -> Self {
+        assert_eq!(self.row.get(name).map(String::as_str), Some(text), "{name}");
+        self
+    }
+
+    pub fn shows_nothing(self) -> Self {
+        assert!(self.row.is_empty(), "{:?}", self.row);
+        self
+    }
+
+    pub fn then_row(self, index: usize) -> SeenRow {
+        self.player.then_row(index)
+    }
+
+    pub fn then_sees(self, name: &str, text: &str) -> Player {
+        self.player.then_sees(name, text)
+    }
+
+    pub fn has(self, total: i64) -> Player {
+        self.player.has(total)
     }
 }

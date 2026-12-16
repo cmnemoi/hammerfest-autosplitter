@@ -9,13 +9,15 @@ use std::collections::BTreeMap;
 use hammerfest_core::{Command, TimerState};
 use hammerfest_points::{Order, Variable};
 
-type Variables = BTreeMap<&'static str, String>;
+pub type Variables = BTreeMap<&'static str, String>;
 
 pub struct LiveSplit {
     segments: usize,
     pub state: TimerState,
     pub variables: Variables,
     pub rows: Vec<Variables>,
+    /// Everything it was asked, in order.
+    pub orders: Vec<Order>,
 }
 
 impl LiveSplit {
@@ -25,10 +27,12 @@ impl LiveSplit {
             state: TimerState::NotRunning,
             variables: Variables::new(),
             rows: Vec::new(),
+            orders: Vec::new(),
         }
     }
 
     pub fn obey(&mut self, order: Order) {
+        self.orders.push(order.clone());
         match order {
             Order::Show(Variable { name, text }) => {
                 self.variables.insert(name, text);
