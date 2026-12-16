@@ -3,8 +3,8 @@
 What the module shows a player who plays for points, and what it keeps
 from one game to the next: a record, and the best of each level.
 
-**Status:** built, and not yet checked with a real game. What is left to check
-is in [the plan](../plans/lot-01-points-mode.md).
+**Status:** built. On 2026-12-16, a real game in EternalTwin under Linux showed
+its points. What is left to check is in [the plan](../plans/lot-01-points-mode.md).
 
 ---
 
@@ -148,10 +148,26 @@ Origin: user decision, 2026-12-16.
 | O | `points.end::a-game-over` | a game over at level 34 | no reset, and the total stays on the screen |
 | M | `points.end::the-next-game` | another game after that game over | one reset then one start, and the table is empty |
 | B | `points.end::a-game-over-on-the-first-level` | a game over before any split | the same, with no row |
-| E | `points.end::the-player-closes-the-game` | the plugin closes in the middle of a game | no reset either |
 | A | `points.end::the-corpse-still-reads` | the mode that is over stays readable, with a plausible total | the total no longer moves |
 | A | `points.end::the-player-resets-by-hand` | the player resets the timer during a game | no start before the next game, and the game still counts |
 | A | `points.end::the-splits-run-out` | a splits file with fewer segments than the game has levels | the total goes on, and the game still counts |
+
+### Leaving a game resets the timer
+
+`{#points::leaving-a-game-resets-the-timer}`
+
+A game the player leaves in the middle did not end. The timer resets after two
+seconds without a game, as in a race. The bests of the levels already left are
+kept.
+
+Origin: user decision, 2026-12-16, after the first real game. The table stayed
+before that, and the player took it for a timer that had not seen them leave.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| E | `points.end::the-player-closes-the-game` | the plugin closes in the middle of a game | one reset, and the table is empty |
+| A | `points.end::closed-after-a-game-over` | a game over, then the player closes the game | no reset: the table stays |
+| A | `points.end::closed-after-the-elevator` | the elevator, then the player closes the game | no reset: the table stays |
 
 ### A game that ends can be the record
 
@@ -298,6 +314,7 @@ for each, as they do for times.
 **Two players.** The score of the second is ignored.
 
 **Colours.** LiveSplit colours a time, and not a variable. The sign says it.
+A coloured emoji does not help: LiveSplit One 0.9.1 draws nothing in its place.
 
 **A LiveSplit closed in the middle of a game.** That game is a game left
 in the middle.

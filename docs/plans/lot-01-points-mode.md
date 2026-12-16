@@ -17,6 +17,7 @@ over this page when the two differ.
 | `points::the-mode-is-a-choice` | done |
 | `points::a-level-holds-the-points-won-in-it` | done |
 | `points::a-game-over-leaves-the-table` | done |
+| `points::leaving-a-game-resets-the-timer` | done |
 | `points::a-game-that-ends-can-be-the-record` | done |
 | `points::the-record-is-the-highest-total` | done |
 | `points::the-best-of-each-level-is-kept` | done |
@@ -89,9 +90,10 @@ commit leaves the module fit to ship: the mode stays off by default.
 
 ## Delivery
 
-Every rule is built. No real game was played: the lot is done once the player
-has checked this, on EternalTwin for Linux. `mise run livesplit:points` opens
-what it takes: see [Run it on Linux](../how-to/run-on-linux.md).
+Every rule is built. A first real game, in EternalTwin for Linux, counted its
+points on 2026-12-16, and changed two things: a game left resets the timer, and
+the layout shows less. The lot is done once the player has checked this, on
+EternalTwin for Linux. `mise run livesplit:points` opens what it takes: see [Run it on Linux](../how-to/run-on-linux.md).
 
 On 2026-12-16, the window of LiveSplit One 0.9.1 showed the gaps, kept the
 record across a restart, and offered to save after a death on level 0. The game
@@ -101,7 +103,8 @@ was the process that looks like Ruffle, so the boxes stay empty.
 - [ ] the rows of the levels add up to it, through a dimension and an umbrella
 - [ ] after a game over, the table stays, and the next game empties it
 - [ ] a better game shows its gaps, and becomes the record
-- [ ] a game left in the middle makes no record, and keeps its bests
+- [ ] a game left in the middle resets the timer, makes no record, and keeps its
+      bests
 - [ ] the splits saved, LiveSplit closed and opened again: all is still there
 - [ ] LiveSplit offers to save after a first game that dies on level 0
 - [ ] the same, on LiveSplit for Windows
@@ -183,7 +186,9 @@ asked for one more row: a game that sends the player back.
 | O | `points.end::a-game-over` | a game over at level 34 | no reset, and the total stays on the screen |
 | M | `points.end::the-next-game` | another game after that game over | one reset then one start, and the table is empty |
 | B | `points.end::a-game-over-on-the-first-level` | a game over before any split | the same, with no row |
-| E | `points.end::the-player-closes-the-game` | the plugin closes in the middle of a game | no reset either |
+| E | `points.end::the-player-closes-the-game` | the plugin closes in the middle of a game | one reset, and the table is empty |
+| A | `points.end::closed-after-a-game-over` | a game over, then the player closes the game | no reset: the table stays |
+| A | `points.end::closed-after-the-elevator` | the elevator, then the player closes the game | no reset: the table stays |
 | A | `points.end::the-corpse-still-reads` | the mode that is over stays readable, with a plausible total | the total no longer moves |
 | A | `points.end::the-player-resets-by-hand` | the player resets the timer during a game | no start before the next game, and the game still counts |
 | A | `points.end::the-splits-run-out` | a splits file with fewer segments than the game has levels | the total goes on, and the game still counts |

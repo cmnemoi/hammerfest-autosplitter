@@ -85,14 +85,41 @@ fn keeps_the_score_of_a_game_that_dies_on_its_first_level() {
 
 /// @spec points.end::the-player-closes-the-game
 #[test]
-fn leaves_the_table_on_the_screen_when_the_player_closes_the_game() {
+fn resets_the_timer_when_the_player_closes_the_game() {
     a_player_for_points()
         .starts_a_game()
         .has(900)
         .enters(level(1))
         .waits_without_a_game(A_LONG_TIME)
+        .then_the_timer_was_asked(&[Start, Split, Reset])
+        .then_the_table_is_empty()
+        .starts_a_game()
+        .then_the_timer_was_asked(&[Start, Split, Reset, Start]);
+}
+
+/// @spec points.end::closed-after-a-game-over
+#[test]
+fn keeps_the_table_of_a_game_over_when_the_player_closes_the_game() {
+    a_player_for_points()
+        .starts_a_game()
+        .enters(level(34))
+        .has(80_000)
+        .dies_for_good()
+        .waits_without_a_game(A_LONG_TIME)
         .then_the_timer_was_asked(&[Start, Split])
-        .then_sees("Score", "900")
+        .then_sees("Score", "80 000");
+}
+
+/// @spec points.end::closed-after-the-elevator
+#[test]
+fn keeps_the_table_of_a_finished_game_when_the_player_closes_it() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(80_000)
+        .takes_the_elevator()
+        .waits_without_a_game(A_LONG_TIME)
+        .then_the_timer_was_asked(&[Start, Split])
+        .then_sees("Score", "80 000")
         .starts_a_game()
         .then_the_timer_was_asked(&[Start, Split, Reset, Start]);
 }
@@ -130,13 +157,14 @@ fn starts_once_when_another_game_follows_at_once() {
 }
 
 #[test]
-fn goes_on_with_a_game_that_was_lost_for_a_long_time() {
+fn goes_on_counting_a_game_that_was_lost_for_a_long_time() {
     a_player_for_points()
         .starts_a_game()
         .enters(level(1))
         .loses_sight_of_the_game_for(A_LONG_TIME)
-        .enters(level(2))
-        .then_the_timer_was_asked(&[Start, Split, Split]);
+        .has(900)
+        .then_the_timer_was_asked(&[Start, Split, Reset])
+        .then_sees("Score", "900");
 }
 
 #[test]

@@ -131,14 +131,16 @@ pub enum GameEnd {
     /// The run failed: nobody wants its times.
     #[default]
     ResetsTheTimer,
-    /// The table stays on the screen until the next game starts.
+    /// The table stays on the screen until the next game starts. A game the
+    /// player leaves in the middle did not end, and resets the timer.
     KeepsTheTable,
 }
 
 #[derive(Default)]
 pub struct Policy {
     game_end: GameEnd,
-    /// The timer may still show the table of a game that is over.
+    /// The timer may still show the table of a game played for points, so the
+    /// next game clears it before it starts.
     table_is_kept: bool,
     /// The last confirmed state, the one we acted on.
     prev: Option<State>,
@@ -279,8 +281,8 @@ impl Policy {
             // Where the last game left each world means nothing in this one.
             // `prev` stays: `decide` needs its clock to restart the run.
             self.route = Route::default();
-            // With a table to erase, the new origin restarts the timer, and
-            // `decide` must not do it a second time.
+            // After a game played for points, the new origin starts the timer,
+            // and `decide` must not do it a second time.
             if self.table_is_kept {
                 self.prev = None;
             }
@@ -402,7 +404,7 @@ impl Policy {
             // comes back. The only way to miss it is an `Unknown` timer state
             // on that exact tick, which the runtime does not produce.
             if self.lost == LOST_BEFORE_RESET {
-                actions.reset = self.end_resets(timer);
+                actions.reset = self.leaving_resets(timer);
             }
         }
         actions
@@ -420,6 +422,16 @@ impl Policy {
                 false
             }
         }
+    }
+
+    /// The player left the game. The timer resets, unless the game had ended:
+    /// its table may be on the screen, and it stays there.
+    ///
+    /// @spec points::leaving-a-game-resets-the-timer
+    fn leaving_resets(&mut self, timer: TimerState) -> bool {
+        let resets = timer == TimerState::Running && !self.finished && !self.table_is_kept;
+        self.table_is_kept |= self.game_end == GameEnd::KeepsTheTable;
+        resets
     }
 
     /// Forgets the game, but **not** that the run is finished.

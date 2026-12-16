@@ -29,8 +29,12 @@ The autosplitter publishes four variables:
 
 In the layout of LiveSplit, open the settings of the **Splits**, add a column,
 and choose **Custom Variable** as its type. Its name is the name of the
-variable, spelled as above. Add one column for each. A **Text** component can
-show one variable alone, such as `Score`.
+variable, spelled as above. `Level points` and `Gap` are enough for most
+players. A **Text** component can show `Score` alone, in the place of the timer:
+the time says nothing here.
+
+LiveSplit does not colour these texts as it does a time. A `+` is ahead of the
+record, a `−` is behind.
 
 A `-` says there is nothing to show: no record yet, a level the record jumped
 over, or a game the autosplitter found after its start.
@@ -46,4 +50,5 @@ over, or a game the autosplitter found after its start.
 **Save your splits before you close LiveSplit.** The record and the bests are
 written with them, as your times are. Without it, they are lost.
 
-After a game over, the table stays on the screen. The next game empties it.
+After a game over, the table stays on the screen, and the next game empties it.
+If you leave a game in the middle, the timer resets.
