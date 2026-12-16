@@ -186,6 +186,16 @@ impl Player {
         })
     }
 
+    /// Nothing moves in the game, its clocks no more than the rest.
+    pub fn freezes_for(mut self, readings: usize) -> Self {
+        let frozen = self.game;
+        for _ in 0..readings {
+            self = self.plays_for(1);
+            self.game = frozen;
+        }
+        self
+    }
+
     /// Something changes in the game, and is read one single time.
     pub fn game_says_once(mut self, change: impl FnOnce(&mut State)) -> Self {
         change(self.game.as_mut().expect("no game runs"));
@@ -259,6 +269,11 @@ impl Player {
         self
     }
 
+    pub fn then_the_best_of(self, level: Level, points: Option<i64>) -> Self {
+        assert_eq!(self.session.kept().bests.get(level), points, "{level:?}");
+        self
+    }
+
     pub fn then_it_was_saved(self, times: usize) -> Self {
         assert_eq!(self.livesplit.saves, times);
         self
@@ -320,5 +335,9 @@ impl SeenRow {
 
     pub fn has(self, total: i64) -> Player {
         self.player.has(total)
+    }
+
+    pub fn starts_a_game(self) -> Player {
+        self.player.starts_a_game()
     }
 }

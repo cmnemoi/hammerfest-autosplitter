@@ -74,39 +74,11 @@ impl Session {
         }
 
         let actions = self.policy.tick(timer, read);
-        let commands = actions.commands();
-        let commands = commands.iter().map(Order::Timer);
         let orders = match (&mut self.points, read) {
             (Some(points), Some(state)) if !points.is_over() => {
-                points.read(&state);
-                let mut orders = Vec::new();
-                if let Some(event) = actions.event {
-                    // A split copies the variables into the row it closes: the
-                    // level left is shown before it, and the level entered
-                    // after.
-                    if matches!(
-                        event,
-                        GameEvent::LevelCrossed { .. } | GameEvent::ElevatorEntered
-                    ) {
-                        points.leave_the_level();
-                        orders.extend(points.closing_variables().into_iter().map(Order::Show));
-                    }
-                    points.follow(event, &state);
-                }
-                orders.extend(commands);
-                orders.extend(points.current_variables().into_iter().map(Order::Show));
-                if points.is_over() {
-                    if let Some(new_record) = points
-                        .as_a_record()
-                        .filter(|game| self.kept.record_falls_to(game))
-                    {
-                        self.kept.record = Some(new_record);
-                        orders.push(Order::Save);
-                    }
-                }
-                orders
+                play_for_points(points, &mut self.kept, &state, &actions)
             }
-            _ => commands.collect(),
+            _ => timer_orders(&actions),
         };
         Turn { actions, orders }
     }
@@ -119,6 +91,70 @@ impl Session {
         self.policy.set_game_end(game_end);
         self.points = points;
     }
+}
+
+fn timer_orders(actions: &Actions) -> Vec<Order> {
+    actions.commands().iter().map(Order::Timer).collect()
+}
+
+/// A split copies the variables into the row it closes. So the level left is
+/// shown before the timer is asked anything, and the level entered after.
+fn play_for_points(
+    points: &mut PointsGame,
+    kept: &mut Kept,
+    state: &State,
+    actions: &Actions,
+) -> Vec<Order> {
+    let mut orders = Vec::new();
+    let mut is_to_save = false;
+
+    points.read(state);
+    if let Some(event) = actions.event {
+        if leaves_a_level(event) {
+            points.leave_the_level();
+            orders.extend(points.closing_variables().into_iter().map(Order::Show));
+            is_to_save |= keep_the_best(points, kept);
+        }
+        points.follow(event, state, &kept.bests);
+    }
+    orders.extend(timer_orders(actions));
+    orders.extend(points.current_variables().into_iter().map(Order::Show));
+    if points.is_over() {
+        is_to_save |= keep_the_record(points, kept);
+    }
+
+    if is_to_save {
+        orders.push(Order::Save);
+    }
+    orders
+}
+
+fn leaves_a_level(event: GameEvent) -> bool {
+    matches!(
+        event,
+        GameEvent::LevelCrossed { .. } | GameEvent::ElevatorEntered
+    )
+}
+
+/// Says whether the level just left has a new best.
+fn keep_the_best(points: &PointsGame, kept: &mut Kept) -> bool {
+    let Some(won) = points.level_won().filter(|won| kept.best_falls_to(won)) else {
+        return false;
+    };
+    kept.bests.set(won.level, won.points);
+    true
+}
+
+/// Says whether the game is the new record.
+fn keep_the_record(points: &PointsGame, kept: &mut Kept) -> bool {
+    let Some(game) = points
+        .as_a_record()
+        .filter(|game| kept.record_falls_to(game))
+    else {
+        return false;
+    };
+    kept.record = Some(game);
+    true
 }
 
 /// What tells one game from the next.

@@ -6,7 +6,7 @@ use hammerfest_core::{GameEvent, Level, State, World};
 
 use crate::by_level::PointsByLevel;
 use crate::display::Variable;
-use crate::kept::Record;
+use crate::kept::{LevelWon, Record};
 
 /// The level where every game starts, at 0 points.
 const FIRST_LEVEL: Level = Level::new(World::Adventure, 0);
@@ -45,6 +45,16 @@ impl PointsGame {
         }
     }
 
+    /// The points of the level in progress, when they are all known, and all
+    /// won in that one level.
+    pub fn level_won(&self) -> Option<LevelWon> {
+        let row = self.row.as_ref().filter(|row| !row.covers_two_levels)?;
+        Some(LevelWon {
+            level: row.level,
+            points: row.points()?,
+        })
+    }
+
     /// This game, as a record would hold it. `None` when no score was read.
     pub fn as_a_record(&self) -> Option<Record> {
         Some(Record {
@@ -57,15 +67,19 @@ impl PointsGame {
     /// more, and the count of the next one starts from it.
     ///
     /// @spec points::a-level-holds-the-points-won-in-it
-    pub fn follow(&mut self, event: GameEvent, state: &State) {
+    pub fn follow(&mut self, event: GameEvent, state: &State, bests: &PointsByLevel) {
         match event {
             GameEvent::LevelCrossed { entered } => {
                 let total_left = self.row.as_ref().and_then(|row| row.total);
-                self.row = Some(Row::opened(entered, total_left));
+                self.row = Some(Row::opened(entered, total_left, bests.get(entered)));
             }
             GameEvent::PlacedOn(level) => match &mut self.row {
-                Some(row) => row.level = level,
-                None => self.row = Some(Row::found(level, self.total.believed)),
+                Some(row) => {
+                    row.covers_two_levels |= row.level != level;
+                    row.level = level;
+                    row.best_to_beat = bests.get(level);
+                }
+                None => self.row = Some(Row::found(level, self.total.believed, bests.get(level))),
             },
             GameEvent::ElevatorEntered => self.is_over = true,
         }
@@ -83,8 +97,13 @@ impl PointsGame {
     }
 
     fn variables(&self, score: Option<i64>) -> Vec<Variable> {
-        let level_points = self.row.as_ref().and_then(Row::points);
-        [Variable::score(score), Variable::level_points(level_points)].into()
+        let row = self.row.as_ref();
+        [
+            Variable::score(score),
+            Variable::level_points(row.and_then(Row::points)),
+            Variable::level_best(row.and_then(|row| row.best_to_beat)),
+        ]
+        .into()
     }
 
     /// A total read on another level than the one of the row is kept aside:
@@ -128,22 +147,27 @@ struct Row {
     total_on_entering: Option<i64>,
     /// The last total read on the level.
     total: Option<i64>,
+    /// The best of the level, as it stood when the player entered it.
+    best_to_beat: Option<i64>,
+    /// A game sent the player back, and no split closed the row.
+    covers_two_levels: bool,
 }
 
 impl Row {
-    fn opened(level: Level, total: Option<i64>) -> Self {
+    fn opened(level: Level, total: Option<i64>, best_to_beat: Option<i64>) -> Self {
         Self {
             level,
             total_on_entering: total,
             total,
+            best_to_beat,
+            covers_two_levels: false,
         }
     }
 
-    fn found(level: Level, total: Option<i64>) -> Self {
+    fn found(level: Level, total: Option<i64>, best_to_beat: Option<i64>) -> Self {
         Self {
-            level,
             total_on_entering: (level == FIRST_LEVEL).then_some(0),
-            total,
+            ..Self::opened(level, total, best_to_beat)
         }
     }
 

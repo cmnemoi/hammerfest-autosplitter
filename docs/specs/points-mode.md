@@ -231,6 +231,7 @@ Origin: user decision, 2026-12-16. The variable is a proposal.
 | A | `points.best::a-poor-game` | a game far below the record, with one great level | that level gives its best, the record stays |
 | A | `points.best::the-same-number-in-another-world` | level 34 of the adventure, and 34 of `xml_deepnight` | two bests, never mixed |
 | A | `points.best::a-level-jumped-over` | an umbrella from 42 to 45 | 43 and 44 get no best, and above all not 0 |
+| A | `points.best::sent-back` | a community game sends the player from 10 back to 5 | the row that holds both gives no best |
 | A | `points.best::points-are-taken-back` | a community game, a level left with −2 000, and a best of 500 | the best stays |
 
 ### What is kept survives a restart

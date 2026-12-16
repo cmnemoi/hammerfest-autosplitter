@@ -17,6 +17,13 @@ impl Variable {
         }
     }
 
+    pub fn level_best(points: Option<i64>) -> Self {
+        Self {
+            name: "Level best",
+            text: points_or_dash(points),
+        }
+    }
+
     pub fn level_points(points: Option<i64>) -> Self {
         Self {
             name: "Level points",

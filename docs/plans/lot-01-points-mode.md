@@ -19,7 +19,7 @@ over this page when the two differ.
 | `points::a-game-over-leaves-the-table` | done |
 | `points::a-game-that-ends-can-be-the-record` | done |
 | `points::the-record-is-the-highest-total` | done |
-| `points::the-best-of-each-level-is-kept` | todo |
+| `points::the-best-of-each-level-is-kept` | done |
 | `points::what-is-kept-survives-a-restart` | todo |
 | `points::the-gap-is-at-the-same-level` | todo |
 
@@ -228,7 +228,11 @@ Mutation, for both rules: 23 mutants, 17 caught, 6 that do not compile.
 | A | `points.best::a-poor-game` | a game far below the record, with one great level | that level gives its best, the record stays |
 | A | `points.best::the-same-number-in-another-world` | level 34 of the adventure, and 34 of `xml_deepnight` | two bests, never mixed |
 | A | `points.best::a-level-jumped-over` | an umbrella from 42 to 45 | 43 and 44 get no best, and above all not 0 |
+| A | `points.best::sent-back` | a community game sends the player from 10 back to 5 | the row that holds both gives no best |
 | A | `points.best::points-are-taken-back` | a community game, a level left with −2 000, and a best of 500 | the best stays |
+
+Mutation: 34 mutants, 1 survivor: no test saw that a record made by a game over is
+saved. One test more, and none survives.
 
 ### `points::what-is-kept-survives-a-restart`: what is kept survives a restart
 

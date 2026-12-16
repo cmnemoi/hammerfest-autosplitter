@@ -11,6 +11,7 @@ fn a_record_at(total: i64) -> Kept {
             total,
             totals_on_leaving: PointsByLevel::from_iter([(level(0), 1_000), (level(1), total)]),
         }),
+        ..Kept::default()
     }
 }
 
@@ -40,8 +41,16 @@ fn judges_nothing_before_the_first_game() {
 fn a_game_over_can_make_a_record() {
     let player = a_player_for_points().who_kept(a_record_at(70_000));
 
-    plays_until_a_game_over_at(player, 80_000)
-        .then_the_record_is(80_000)
+    plays_until_a_game_over_at(player, 80_000).then_the_record_is(80_000);
+}
+
+#[test]
+fn saves_a_record_once() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(80_000)
+        .dies_for_good()
+        .plays_for(50)
         .then_it_was_saved(1);
 }
 
