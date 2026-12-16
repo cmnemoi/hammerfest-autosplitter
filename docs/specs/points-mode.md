@@ -1,0 +1,300 @@
+# Points mode
+
+What the module shows a player who plays for points, and what it keeps
+from one game to the next: a record, and the best of each level.
+
+**Status:** nothing is built yet. The order of the work and its state are in
+[the plan](../plans/lot-01-points-mode.md).
+
+---
+
+## Why
+
+Some players do not race. They play to collect the most points, and many of
+their games end before the elevator: the player dies, and the score counts all
+the same.
+
+LiveSplit compares times and nothing else. But it shows one variable per
+segment, and it keeps a map of settings for the module in the splits file. So
+the module compares the points itself.
+
+## Scope
+
+The points of the first player, in one game, against the best game kept in the
+splits file. The timer still starts, splits and shows the time as it does
+today.
+
+## Words
+
+| word | meaning |
+| --- | --- |
+| total | the score of the game, at one instant |
+| points of a level | what the total gained between entering that level and leaving it |
+| record | the best game kept: its total on leaving each level, and its final total |
+| best of a level | the most points ever won in that level, in any game: what a gold segment is to a time |
+| gap | the total on leaving a level, less the total of the record there |
+
+## Facts the rules rest on
+
+| fact | origin |
+| --- | --- |
+| `GameInterface.realScores[0]` is the score. `fakeScores`, beside it, is the number on the screen, and runs after it | measured, `cmnemoi/hammerfest-re` |
+| the score starts at 0, and the official game only adds to it | read, `hf/entity/Player.hx` |
+| a community game may take points back: *Docteur d'Enfer* sells items for points | read, `docteur-denfer/.../Minimoi.hx` |
+| a split copies every variable into the segment it closes. A skip clears them, and so does a reset | read, `TimerModel.cs` and `livesplit-core` |
+| the settings map is written with the splits, and lost when they are not saved | measured on 2026-12-16, LiveSplit One Druid 0.9.1, Linux |
+| saving the splits resets the timer first | read, LiveSplit One Druid 0.9.1 |
+
+---
+
+## Rules
+
+Each row of a matrix is one test. The letter is the ZOMBIES dimension; `A` is
+an attack.
+
+### The score is read, or it is unknown
+
+`{#points::the-score-is-read-or-unknown}`
+
+The state carries the score of the first player. A score that cannot be read
+is unknown: it is never 0, and it never makes the rest of the state fail,
+because a race does not need it.
+
+Origin: measured, and `{#reader::refuses-rather-than-defaults}` in
+[the memory reader](memory-reader.md), to which this is the one exception.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.read::no-interface` | a game with no `GameInterface` yet | the state is read, its score is unknown |
+| Z | `points.read::zero-is-a-score` | a game at 0 points | the score is 0, and not unknown |
+| O | `points.read::one-player` | 157 605 points | the score is 157 605 |
+| M | `points.read::two-players` | 500 points for the first player, 9 000 for the second | the score is 500 |
+| B | `points.read::beyond-an-integer-atom` | 300 000 000 points, which a 32-bit player stores as a double | the score is 300 000 000 |
+| B | `points.read::below-zero` | −250 points | the score is −250 |
+| I | `points.read::not-the-number-on-the-screen` | `realScores` at 21 020 and `fakeScores` at 20 520 | the score is 21 020 |
+| E | `points.read::not-a-number` | `realScores[0]` holds a string, `NaN` or a number with a fraction | the score is unknown, the level is still read |
+| E | `points.read::an-empty-list` | `realScores` has no entry `0` | the score is unknown |
+| A | `points.read::the-interface-is-rebuilt` | the game replaces its `GameInterface` between two readings | the score is the one of the new interface |
+| A | `points.read::the-interface-is-a-corpse` | `gi` leads to memory that was recycled | the score is unknown, and never a number found there |
+| A | `points.read::a-race-does-not-notice` | the same game with a score and without one | the two states differ by the score alone |
+
+### The mode is a choice, off by default
+
+`{#points::the-mode-is-a-choice}`
+
+A setting turns the mode on. Off, a race sends the timer exactly the commands
+and the variables it sends today. A change of the setting takes effect at the
+next game.
+
+Origin: user decision, 2026-12-16. The moment of the change is a proposal.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.mode::never-set` | a splits file that never saw the setting | the mode is off |
+| O | `points.mode::on` | the mode on, a game at 1 200 points | `Score` shows `1 200` |
+| I | `points.mode::off-changes-nothing` | the mode off, a whole game, deaths and elevator included | the commands and the variables are the ones of the module before this page |
+| E | `points.mode::switched-in-the-middle` | the mode turned on at level 12 | nothing changes before the next game |
+| A | `points.mode::off-keeps-the-record` | a record in the file, the mode off, a game with a higher total | the record in the file does not change |
+
+### A level holds the points won in it
+
+`{#points::a-level-holds-the-points-won-in-it}`
+
+The points of a level are the last total read in it, less the last total read
+before it. They are published before the split that closes the level, so that
+LiveSplit writes them on its row. Then the count of the next level starts.
+
+**The sum of the levels is always the total of the game.** No point is lost,
+and none is counted twice.
+
+Origin: user decision, 2026-12-16; the order comes from the split that copies
+the variables.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.level::no-point-won` | a level crossed without a point | its row shows `0` |
+| O | `points.level::one-level` | 27 500 on entering level 11, 32 000 on leaving it | the row of 11 shows `4 500`, and the total `32 000` |
+| M | `points.level::the-sum-is-the-total` | any series of levels and of gains | the sum of the rows is the total |
+| M | `points.level::a-warp-zone` | an umbrella from 42 to 45 | 42 takes its points, 43 and 44 show nothing, 45 starts at 0 |
+| M | `points.level::a-dimension-has-its-row` | 6, its dimension, then 7 | three rows, each with its own points |
+| B | `points.level::points-in-the-frame-of-the-crossing` | the total and the level change between the same two readings | the points go to the level entered, and the sum still holds |
+| B | `points.level::the-last-level` | the elevator closes the run | the last row holds the points of the last level |
+| I | `points.level::published-before-the-split` | a crossing | the variables of the level left come before its split, the ones of the level entered after it |
+| I | `points.level::thousands-are-spaced` | 1 234 567 points | `1 234 567` |
+| E | `points.level::unknown-at-the-crossing` | the score cannot be read while the level changes | the last total read is used |
+| E | `points.level::found-in-the-middle` | the module starts while the player is in level 12 | the total is shown, level 12 shows `-`, and level 13 counts |
+| A | `points.level::points-are-taken-back` | a community game takes 2 000 points back | the level shows `−2 000`, and the sum still holds |
+| A | `points.level::one-false-zero` | one single reading of 0 in the middle of a game | nothing moves: a lower total must be read twice |
+| A | `points.level::the-flash-of-the-entrance` | on the way out of a dimension, the game shows its entrance for 60 ms | no row is made for it |
+| A | `points.level::the-game-crosses-itself` | `nextLevel` writes 1, 0 then 10 in one frame | level 0 has one row, and its points |
+
+### A game over leaves the table on the screen
+
+`{#points::a-game-over-leaves-the-table}`
+
+In a race, a game over resets the timer. Here it would erase the points the
+player wants to read. So the game ends without a reset, and the reset comes
+with the start of the next game.
+
+Origin: user decision, 2026-12-16.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| O | `points.end::a-game-over` | a game over at level 34 | no reset, and the total stays on the screen |
+| M | `points.end::the-next-game` | another game after that game over | one reset then one start, and the table is empty |
+| B | `points.end::a-game-over-on-the-first-level` | a game over before any split | the same, with no row |
+| E | `points.end::the-player-closes-the-game` | the plugin closes in the middle of a game | no reset either |
+| A | `points.end::the-corpse-still-reads` | the mode that is over stays readable, with a plausible total | the total no longer moves |
+| A | `points.end::the-player-resets-by-hand` | the player resets the timer during a game | no start before the next game, and the game still counts |
+| A | `points.end::the-splits-run-out` | a splits file with fewer segments than the game has levels | the total goes on, and the game still counts |
+
+### A game that ends can be the record
+
+`{#points::a-game-that-ends-can-be-the-record}`
+
+The elevator and a game over both end a game: it is then judged against the
+record, once, with the last total read. A game the player leaves in the middle
+is not judged, as a run that stops makes no record of time. What it won level
+by level is kept all the same: see
+`{#points::the-best-of-each-level-is-kept}`.
+
+A game over is where the mode leaves the rule of the time: many games played
+for points end there.
+
+Origin: user decisions, 2026-12-16.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.count::the-menus` | no game since the module started | nothing is judged |
+| O | `points.count::a-game-over` | a game over at 80 000, a record at 70 000 | the record is 80 000 |
+| O | `points.count::the-elevator` | the elevator at 80 000, a record at 70 000 | the record is 80 000 |
+| M | `points.count::one-after-the-other` | three games at 10, 30 and 20 thousand | the record is 30 000 |
+| B | `points.count::points-in-the-last-frame` | points won between the last reading of the game and the game over | they count |
+| E | `points.count::a-game-left` | the player closes the game at 80 000, a record at 70 000 | the record stays at 70 000 |
+| E | `points.count::the-game-is-lost-for-a-moment` | the reader loses the game for one second, then finds it and reaches a game over | one single game is judged, with all its points |
+| A | `points.count::judged-once` | the elevator, then the game over that follows fourteen seconds later | one single game is judged |
+| A | `points.count::closed-after-the-elevator` | the elevator, then the player closes the game before the game over | the game is judged: it had ended |
+| A | `points.count::a-new-game-unseen` | another game starts and no reading shows the end of the first | the first is not judged, and gives nothing to the second |
+| A | `points.count::found-in-the-middle` | the module starts at level 12, the game ends at 80 000 | it counts, and the levels before 12 are absent from the record |
+
+### The record is the highest total
+
+`{#points::the-record-is-the-highest-total}`
+
+A game replaces the record when its total is at least as high: on a tie, the
+latest game wins. The whole game replaces it: a record never mixes the levels
+of two games.
+
+Origin: user decisions, 2026-12-16.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.record::the-first-game` | no record, a game at 12 000 | the record is that game |
+| Z | `points.record::a-game-without-a-point` | no record, a game at 0 | there is still no record |
+| O | `points.record::a-better-game` | a record at 70 000, a game at 70 005 | the game replaces it |
+| B | `points.record::the-same-total` | a record at 70 000, a game at 70 000 with other levels | the latest one replaces it |
+| B | `points.record::just-below` | a record at 70 000, a game at 69 995 | the record stays |
+| M | `points.record::never-a-mix` | a better game, with a level where the record had more | every level of the record comes from the better game |
+| E | `points.record::never-a-score` | a game whose score was never read | it is not judged |
+| A | `points.record::further-but-poorer` | a game that goes to level 80 with fewer points than a record that died at 34 | the record stays |
+| A | `points.record::a-peak-is-not-a-total` | a community game reaches 90 000, then spends down to 60 000, against 70 000 | the record stays |
+
+### The best of each level is kept
+
+`{#points::the-best-of-each-level-is-kept}`
+
+When the player leaves a level, its points are compared with the best of that
+level, at once, however the game ends later. The level where the game stops
+was not left: like a segment that was not finished, it gives nothing.
+
+`Level best` shows the best of the level in progress, as it stood when the
+player entered it.
+
+Origin: user decision, 2026-12-16. The variable is a proposal.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.best::a-level-never-left` | a level with no best | `Level best` shows `-` |
+| Z | `points.best::no-point-won` | a level left with 0 point, and no best | its best is 0 |
+| O | `points.best::a-better-level` | a best of 4 000, the level left with 4 500 | the best is 4 500 |
+| B | `points.best::just-below` | a best of 4 000, the level left with 3 995 | the best stays |
+| M | `points.best::from-several-games` | two games, each better on one level | each level keeps its own best |
+| I | `points.best::shown-on-its-row` | a level left with more than its best | its row still shows the best to beat, the next visit shows the new one |
+| E | `points.best::a-game-left` | level 11 left, then the player closes the game in 12 | the best of 11 is kept, 12 has none |
+| E | `points.best::a-game-over` | a game over in level 34 | the points won in 34 give no best |
+| E | `points.best::found-in-the-middle` | the module starts inside level 12 | 12 gives no best: its points are not known |
+| A | `points.best::a-poor-game` | a game far below the record, with one great level | that level gives its best, the record stays |
+| A | `points.best::the-same-number-in-another-world` | level 34 of the adventure, and 34 of `xml_deepnight` | two bests, never mixed |
+| A | `points.best::a-level-jumped-over` | an umbrella from 42 to 45 | 43 and 44 get no best, and above all not 0 |
+| A | `points.best::points-are-taken-back` | a community game, a level left with −2 000, and a best of 500 | the best stays |
+
+### What is kept survives a restart
+
+`{#points::what-is-kept-survives-a-restart}`
+
+The record and the bests live in the settings map of the module, so in the splits file. They
+follow the rule of a time: kept when the splits are saved, lost when they are
+not. Each splits file has its own.
+
+Origin: measured on 2026-12-16, under Linux.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.store::an-empty-file` | a splits file that never held anything | no record, no best, and no error |
+| O | `points.store::there-and-back` | a record and bests written then read | the same ones |
+| M | `points.store::every-level-of-a-long-game` | 103 levels and five worlds | the same record, in the same order |
+| B | `points.store::big-and-negative-totals` | 300 000 000 and −250 | the same totals |
+| I | `points.store::the-other-settings-stay` | the player changed a setting since the last write | the setting, the record and the bests are all kept |
+| E | `points.store::damaged` | a text in the place of a number, a level with no total, a list cut short | the damaged part is ignored, the other is kept, and the module goes on |
+| E | `points.store::a-later-format` | a record written by a later version of the module | it is not read, and not overwritten |
+| A | `points.store::another-splits-file` | the player opens another splits file | the record is the one of that file |
+
+### The gap is against the record, at the same level
+
+`{#points::the-gap-is-at-the-same-level}`
+
+The gap is measured on leaving a level, with the record that stood when the
+game began. The level is a world and a number, and never a row of the table.
+
+Past the last level of the record, the gap is against its final total: the
+player sees by how much they beat it.
+
+Origin: user decisions, 2026-12-16.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.gap::no-record` | no record | the gap is `-` |
+| O | `points.gap::ahead` | 32 000 on leaving 11, the record had 30 750 | `+1 250` |
+| O | `points.gap::behind` | 44 250 on leaving 12, the record had 45 050 | `−800` |
+| B | `points.gap::level-with-it` | the same total as the record | `0`, without a sign |
+| M | `points.gap::an-umbrella-in-this-game` | this game skips 43 and 44, the record played them | 43 and 44 show nothing, and 45 is compared |
+| M | `points.gap::an-umbrella-in-the-record` | the record skipped 43, this game plays it | 43 shows `-`, and 44 is compared when the record has it |
+| B | `points.gap::past-the-record` | the record died at level 34 with 70 000, this game leaves 35 with 71 000 | `+1 000` |
+| I | `points.gap::between-two-crossings` | the player is inside a level | the gap shown is the one of the last level left |
+| A | `points.gap::the-same-number-in-another-world` | level 34 of `xml_deepnight`, and a record that only has the 34 of the adventure | `-`, and never a gap between two worlds |
+| A | `points.gap::a-dimension-the-record-missed` | this game visits an optional dimension, the record did not | `-` inside, and the next level is compared |
+| A | `points.gap::the-record-falls-in-the-middle` | the total passes the final total of the record at level 20 | the gaps that follow are still against the old record |
+| A | `points.gap::a-level-left-twice` | a community game sends the player back to a level already left | each leaving is compared with the last one of the record |
+
+---
+
+## Out of scope
+
+**Which game is played.** Nothing stops a player from mixing two game modes, or
+the official game and a community one, in one splits file. They keep one file
+for each, as they do for times.
+
+**Two players.** The score of the second is ignored.
+
+**Colours.** LiveSplit colours a time, and not a variable. The sign says it.
+
+**A LiveSplit closed in the middle of a game.** That game is a game left
+in the middle.
+
+## Risks accepted until they are measured
+
+- LiveSplit for Windows was not tested with a settings map: see
+  `{#points::what-is-kept-survives-a-restart}`.
+- LiveSplit One offers to save when the run changed, and not when only the
+  module did. A first game that dies on level 0 makes no split, so it may
+  close without the question. To check with a real game.

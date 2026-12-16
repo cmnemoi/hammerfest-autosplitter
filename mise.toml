@@ -94,6 +94,10 @@ env = { READ_COST_UPDATE = "1" }
 description = "Which spec ids have no test yet"
 run = "uv run python scripts/spec_coverage.py"
 
+[tasks.progress]
+description = "Where the lot in progress stands, rule by rule"
+run = "grep -E '^\\| `[a-z.]+::[a-z-]+` \\| (todo|doing|done) \\|$' docs/plans/*.md"
+
 [tasks.build-diagnostics]
 description = "Build the measurement module in its own directory"
 run = "cargo build --release --target wasm32-unknown-unknown --features diagnostics --target-dir target/diagnostics"

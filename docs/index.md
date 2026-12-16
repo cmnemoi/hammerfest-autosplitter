@@ -181,6 +181,7 @@ simply the old ones. Three separate checks guard against that.
 | why the search must stay cheap | [About speed](internals/speed-matters.md) |
 | what the memory reader must do | [Memory reader](specs/memory-reader.md) |
 | what a level crossing sends LiveSplit | [Level crossings](specs/level-crossings.md) |
+| what the points mode shows, and what it keeps | [Points mode](specs/points-mode.md) |
 | when the loop may scan again | [Resolution pacing](specs/resolution-pacing.md) |
 | what the reader costs, to the read | [Read cost](specs/read-cost.md) |
 | why and how Ruffle will be read | [Ruffle support](specs/ruffle-support.md) |
