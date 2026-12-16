@@ -13,7 +13,7 @@ over this page when the two differ.
 
 | rule | state |
 | --- | --- |
-| `points::the-score-is-read-or-unknown` | todo |
+| `points::the-score-is-read-or-unknown` | done |
 | `points::the-mode-is-a-choice` | todo |
 | `points::a-level-holds-the-points-won-in-it` | todo |
 | `points::a-game-over-leaves-the-table` | todo |
@@ -112,6 +112,11 @@ Copied from the spec.
 | A | `points.read::the-interface-is-rebuilt` | the game replaces its `GameInterface` between two readings | the score is the one of the new interface |
 | A | `points.read::the-interface-is-a-corpse` | `gi` leads to memory that was recycled | the score is unknown, and never a number found there |
 | A | `points.read::a-race-does-not-notice` | the same game with a score and without one | the two states differ by the score alone |
+
+Mutation: 6 mutants, 6 caught. The steady cost of a reading grows by 3 reads
+on Ruffle, and by 27 on the Windows capture of Pepper Flash. Of the real
+captures, only that one still holds a score, and it is 0: a score above zero is
+proven on the synthetic heaps only, until a live game is read.
 
 ### `points::the-mode-is-a-choice`: the mode is a choice, off by default
 

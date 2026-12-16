@@ -13,12 +13,16 @@
 //!
 //! See `docs/internals/testing-the-memory-reader.md`.
 
-use alloc::{string::String, vec, vec::Vec};
+use alloc::{
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use hammerfest_core::atom;
 
 use crate::memory_contract::Heap;
-use crate::scenarios::{World, WrittenHeap};
+use crate::scenarios::{Interface, ScoreEntry, World, WrittenHeap, FAKE_SCORES};
 use hammerfest_reader::avm1::{Layout, Word, PROFILES, PROFILES_32_BITS};
 use hammerfest_reader::keys;
 use hammerfest_reader::pepper_flash::{Binary, PepperFlash};
@@ -243,6 +247,39 @@ impl Bytes {
         addr | atom::TAG_DOUBLE
     }
 
+    /// A number as the player stores it: an integer atom when it fits beside
+    /// the three bits of the tag, a double when it does not.
+    fn number(&mut self, value: f64) -> u64 {
+        let largest = 1i64 << (self.layout.word.bytes() * 8 - 4);
+        let whole = value as i64;
+        if whole as f64 == value && (-largest..largest).contains(&whole) {
+            int(whole)
+        } else {
+            self.double(value)
+        }
+    }
+
+    /// A `GameInterface`, and the lists it holds.
+    fn interface(&mut self, description: &Interface) -> Obj {
+        let mut interface = self.object(4);
+        let mut real_scores = self.object(4);
+        for (player, entry) in description.real_scores.iter().enumerate() {
+            let value = match *entry {
+                ScoreEntry::Number(points) => self.number(points),
+                ScoreEntry::Text => self.string("500"),
+            };
+            self.set(&mut real_scores, &player.to_string(), value);
+        }
+        if let Some(points) = description.number_on_the_screen {
+            let mut fake_scores = self.object(4);
+            let points = self.number(points as f64);
+            self.set(&mut fake_scores, "0", points);
+            self.set(&mut interface, FAKE_SCORES, fake_scores.atom());
+        }
+        self.set(&mut interface, keys::REAL_SCORES, real_scores.atom());
+        interface
+    }
+
     /// An empty object, with room for `capacity` properties.
     fn object(&mut self, capacity: u64) -> Obj {
         let tbl = self.alloc((self.layout.keys + capacity * self.layout.stride) as usize);
@@ -299,6 +336,8 @@ pub struct PepperFlashHeapWriter<const WORD_BYTES: u64 = 8> {
     manager: Obj,
     mechanics: Obj,
     chrono: Obj,
+    /// None when the world has no `GameInterface`.
+    interface: Option<Obj>,
 }
 
 /// A world, in the bytes of the Windows projector: a 32-bit build.
@@ -344,6 +383,7 @@ impl<const WORD_BYTES: u64> WrittenHeap for PepperFlashHeapWriter<WORD_BYTES> {
                 manager: nothing,
                 mechanics: nothing,
                 chrono: nothing,
+                interface: None,
             };
             return (written, player);
         }
@@ -416,6 +456,12 @@ impl<const WORD_BYTES: u64> WrittenHeap for PepperFlashHeapWriter<WORD_BYTES> {
             }
         }
 
+        let interface = world.interface.as_ref().map(|description| {
+            let interface = b.interface(description);
+            b.set(&mut game_mode, keys::GAME_INTERFACE, interface.atom());
+            interface
+        });
+
         if world.manager || world.corpse {
             if world.manager {
                 // `fVersion` is what the search looks for: the GameManager is
@@ -439,6 +485,7 @@ impl<const WORD_BYTES: u64> WrittenHeap for PepperFlashHeapWriter<WORD_BYTES> {
             manager,
             mechanics,
             chrono,
+            interface,
         };
         (written, player)
     }
@@ -491,6 +538,21 @@ impl<const WORD_BYTES: u64> WrittenHeap for PepperFlashHeapWriter<WORD_BYTES> {
             .replace(&self.manager, keys::CURRENT, new_mode.atom());
         self.mode = new_mode;
         self.game_mode = new_mode.tbl;
+    }
+
+    fn the_interface_is_rebuilt(&mut self, points: i64) {
+        let rebuilt = self.bytes.interface(&Interface {
+            real_scores: vec![ScoreEntry::Number(points as f64)],
+            number_on_the_screen: None,
+        });
+        self.bytes
+            .replace(&self.mode, keys::GAME_INTERFACE, rebuilt.atom());
+        self.interface = Some(rebuilt);
+    }
+
+    fn the_interface_is_recycled(&mut self) {
+        let interface = self.interface.expect("the world has no interface");
+        self.bytes.put(interface.tbl, self.bytes.layout.so_vt);
     }
 }
 

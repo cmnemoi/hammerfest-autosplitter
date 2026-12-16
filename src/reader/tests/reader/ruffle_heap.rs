@@ -7,14 +7,18 @@
 //! them. The replay of `fixtures/replay/linux-ruffle` is what checks the
 //! reader's offsets against bytes Ruffle really wrote.
 
-use alloc::{string::String, vec, vec::Vec};
+use alloc::{
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 use core::marker::PhantomData;
 
 use hammerfest_reader::keys;
 use hammerfest_reader::ruffle::{Ruffle, RuffleBuild};
 
 use crate::memory_contract::Heap;
-use crate::scenarios::{World, WrittenHeap};
+use crate::scenarios::{Interface, ScoreEntry, World, WrittenHeap, FAKE_SCORES};
 
 /// Where nothing is mapped at all.
 const NOWHERE: u64 = 0x2000_0000;
@@ -275,6 +279,37 @@ impl Bytes {
         }
     }
 
+    /// A `GameInterface`, and the lists it holds.
+    fn interface(&mut self, description: &Interface) -> Obj {
+        let mut interface = self.object();
+        let mut real_scores = self.object();
+        for (player, entry) in description.real_scores.iter().enumerate() {
+            let value = match *entry {
+                ScoreEntry::Number(points) => Value::Number(points),
+                ScoreEntry::Text => Value::String(self.string("500")),
+            };
+            set(&mut real_scores, &player.to_string(), value);
+        }
+        self.write_entries(&real_scores);
+        if let Some(points) = description.number_on_the_screen {
+            let mut fake_scores = self.object();
+            set(&mut fake_scores, "0", Value::Number(points as f64));
+            self.write_entries(&fake_scores);
+            set(
+                &mut interface,
+                FAKE_SCORES,
+                Value::Object(fake_scores.address),
+            );
+        }
+        set(
+            &mut interface,
+            keys::REAL_SCORES,
+            Value::Object(real_scores.address),
+        );
+        self.write_entries(&interface);
+        interface
+    }
+
     /// Writes the entries of an object in a new buffer, and points its map at
     /// them. That is also what Ruffle does when a map grows.
     fn write_entries(&mut self, object: &Obj) {
@@ -355,6 +390,8 @@ pub struct RuffleHeapWriter<T> {
     manager: Obj,
     mechanics: Obj,
     chrono: Obj,
+    /// None when the world has no `GameInterface`.
+    interface: Option<Obj>,
 }
 
 /// The Ruffle desktop driver.
@@ -376,6 +413,7 @@ impl<T: Target> WrittenHeap for RuffleHeapWriter<T> {
                 manager: Obj::default(),
                 mechanics: Obj::default(),
                 chrono: Obj::default(),
+                interface: None,
             };
             return (written, player);
         }
@@ -452,6 +490,16 @@ impl<T: Target> WrittenHeap for RuffleHeapWriter<T> {
             }
         }
 
+        let interface = world.interface.as_ref().map(|description| {
+            let interface = b.interface(description);
+            set(
+                &mut game_mode,
+                keys::GAME_INTERFACE,
+                Value::Object(interface.address),
+            );
+            interface
+        });
+
         if world.manager || world.corpse {
             if world.manager {
                 let version = b.string("1.0");
@@ -489,6 +537,7 @@ impl<T: Target> WrittenHeap for RuffleHeapWriter<T> {
             manager,
             mechanics,
             chrono,
+            interface,
         };
         (written, player)
     }
@@ -558,6 +607,27 @@ impl<T: Target> WrittenHeap for RuffleHeapWriter<T> {
             Value::Object(new_mode.address),
         );
         self.mode = new_mode;
+    }
+
+    fn the_interface_is_rebuilt(&mut self, points: i64) {
+        let rebuilt = self.bytes.interface(&Interface {
+            real_scores: vec![ScoreEntry::Number(points as f64)],
+            number_on_the_screen: None,
+        });
+        self.bytes.replace(
+            &mut self.mode,
+            keys::GAME_INTERFACE,
+            Value::Object(rebuilt.address),
+        );
+        self.interface = Some(rebuilt);
+    }
+
+    fn the_interface_is_recycled(&mut self) {
+        let layout = T::LAYOUT;
+        let interface = self.interface.as_ref().expect("the world has no interface");
+        let header = interface.address - layout.gc_header;
+        self.bytes
+            .put(header + layout.gc_vtable, layout.vec_vtable | GC_FLAGS);
     }
 }
 

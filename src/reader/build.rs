@@ -33,6 +33,10 @@ const WANTED: &[(&str, &str)] = &[
     // l'ascenseur" -- writes it in the frame where the player enters the
     // elevator. No other line of the adventure writes it.
     ("END_MODE_TIMER", "endModeTimer"),
+    ("GAME_INTERFACE", "gi"),
+    // `fakeScores`, beside it, is the number on the screen: it runs after
+    // this one for a few frames.
+    ("REAL_SCORES", "realScores"),
 ];
 
 /// Identifiers the obfuscator leaves as they are.

@@ -38,6 +38,9 @@ pub struct State {
     /// It says two things, and [`EndSequence`] carries both: that the run is
     /// over, and how long ago it ended.
     pub end_sequence: EndSequence,
+    /// `GameInterface.realScores[0]`: the points of the first player. `None`
+    /// is a score that could not be read, and never a score of zero.
+    pub score: Option<i64>,
 }
 
 /// `Data.SECOND`: game cycles per second.
@@ -461,6 +464,7 @@ mod tests {
             locked: false,
             duration_ms: (chrono_ms - 550).max(0),
             end_sequence: EndSequence::NONE,
+            score: None,
         }
     }
 
@@ -1430,6 +1434,7 @@ mod tests {
             locked: false,
             duration_ms: duration,
             end_sequence: EndSequence::NONE,
+            score: None,
         };
         let black_screen = State {
             locked: true,

@@ -191,6 +191,7 @@ mod tests {
     use hammerfest_reader::search_log::Silent;
 
     /// @spec reader::the-right-layout
+    /// @spec points::the-score-is-read-or-unknown
     #[test]
     #[ignore = "slow: replays a real capture, run by `mise run test`"]
     fn reads_a_real_game_out_of_a_capture() {
@@ -218,6 +219,9 @@ mod tests {
         );
         assert_eq!(state.level.id, capture.says.level, "level");
         assert_eq!(state.dim, capture.says.dim, "dimension");
+        // The only capture that kept its `GameInterface`. The others were
+        // trimmed before the reader asked for it.
+        assert_eq!(state.score, Some(0), "score");
     }
 
     /// The same, on the bytes Pepper Flash wrote in EternalTwin under Linux:

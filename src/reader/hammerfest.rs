@@ -28,6 +28,10 @@ use crate::search_log::SearchLog;
 
 const MAX_LEVEL: i64 = 256;
 
+/// Where the first player sits in `GameInterface.realScores`. The player
+/// names the entries of an array by strings.
+const FIRST_PLAYER: &str = "0";
+
 /// Where each property sat at the last read, always checked again.
 #[derive(Default)]
 struct Hints {
@@ -45,6 +49,9 @@ struct Hints {
     lock: Slot,
     duration: Slot,
     end_mode: Slot,
+    interface: Slot,
+    real_scores: Slot,
+    score: Slot,
 }
 
 pub struct Game<H> {
@@ -448,6 +455,7 @@ impl<H: Avm1Heap + Copy> Game<H> {
     /// @spec reader::a-level-in-range
     pub fn read(&mut self, mem: &dyn Memory) -> Option<State> {
         let (chrono_ms, frame_timer) = self.chrono(mem)?;
+        let score = self.score(mem);
         let heap = self.heap;
         let hints = &mut self.hints;
         let game_mode = Object(self.game_mode);
@@ -520,7 +528,31 @@ impl<H: Avm1Heap + Copy> Game<H> {
                 .property(mem, game_mode, keys::END_MODE_TIMER, &mut hints.end_mode)
                 .and_then(|value| value.as_number())
                 .map_or(EndSequence::NONE, EndSequence::from_cycles),
+            score,
         })
+    }
+
+    /// The points of the first player, or `None` when they cannot be read.
+    ///
+    /// The whole path is followed on every reading: the game builds a new
+    /// `GameInterface` with every game, and the old one stays readable.
+    ///
+    /// @spec points::the-score-is-read-or-unknown
+    fn score(&mut self, mem: &dyn Memory) -> Option<i64> {
+        let heap = self.heap;
+        let hints = &mut self.hints;
+        let interface = heap.property(
+            mem,
+            Object(self.game_mode),
+            keys::GAME_INTERFACE,
+            &mut hints.interface,
+        )?;
+        let interface = heap.object(mem, interface.as_object()?)?;
+        let real_scores =
+            heap.property(mem, interface, keys::REAL_SCORES, &mut hints.real_scores)?;
+        let real_scores = heap.object(mem, real_scores.as_object()?)?;
+        heap.property(mem, real_scores, FIRST_PLAYER, &mut hints.score)?
+            .as_whole_number()
     }
 
     /// `Chrono.get()` in milliseconds, and the raw `frameTimer`.

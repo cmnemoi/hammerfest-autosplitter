@@ -62,6 +62,13 @@ pub trait WrittenHeap: Sized {
     /// still readable and still plausible, and the manager points at the new
     /// one.
     fn the_game_is_replaced(&mut self);
+
+    /// The game builds another `GameInterface`. The old one stays readable.
+    fn the_interface_is_rebuilt(&mut self, points: i64);
+
+    /// The memory of the `GameInterface` was recycled: its properties still
+    /// read, and it is not an object any more.
+    fn the_interface_is_recycled(&mut self);
 }
 
 type HeapOf<W> = <<W as WrittenHeap>::Player as FlashPlayer>::Heap;
@@ -141,9 +148,30 @@ pub struct World<W> {
     pub duration: Option<f64>,
     /// `Chrono.haltedTimer`, and `fl_stop` with it.
     pub halted: Option<i64>,
+    /// Absent when the game has no `GameInterface` at all.
+    pub interface: Option<Interface>,
     /// No object at all: the heap of a player in its menus.
     pub empty: bool,
     written_by: PhantomData<W>,
+}
+
+/// `fakeScores`, as `vendor/hf.map.json` obfuscates it. The reader has no use
+/// for this key: the tests write it as a decoy.
+pub const FAKE_SCORES: &str = "[t}LJ(";
+
+/// What an entry of `GameInterface.realScores` holds.
+#[derive(Copy, Clone)]
+pub enum ScoreEntry {
+    Number(f64),
+    Text,
+}
+
+/// The `GameInterface` of the game: what it shows the players.
+#[derive(Clone, Default)]
+pub struct Interface {
+    /// One entry per player.
+    pub real_scores: Vec<ScoreEntry>,
+    pub number_on_the_screen: Option<i64>,
 }
 
 impl<W> Default for World<W> {
@@ -164,6 +192,7 @@ impl<W> Default for World<W> {
             game_timer: 1_000,
             duration: Some(0.0),
             halted: None,
+            interface: None,
             empty: false,
             written_by: PhantomData,
         }
@@ -259,6 +288,40 @@ impl<W: WrittenHeap> World<W> {
     /// The clock is stopped, and `haltedTimer` holds the time it stopped at.
     pub fn stopped_at(mut self, ms: i64) -> Self {
         self.halted = Some(ms);
+        self
+    }
+
+    pub fn with_a_score_of(self, points: i64) -> Self {
+        self.with_a_score_entry(ScoreEntry::Number(points as f64))
+    }
+
+    /// Any value where the score of the first player should be.
+    pub fn with_a_score_entry(mut self, entry: ScoreEntry) -> Self {
+        self.interface = Some(Interface {
+            real_scores: vec![entry],
+            number_on_the_screen: None,
+        });
+        self
+    }
+
+    /// A `GameInterface` whose list of scores is still empty.
+    pub fn with_no_score_entry(mut self) -> Self {
+        self.interface = Some(Interface::default());
+        self
+    }
+
+    pub fn and_a_second_player_at(mut self, points: i64) -> Self {
+        let interface = self.interface.as_mut().expect("no first player");
+        interface
+            .real_scores
+            .push(ScoreEntry::Number(points as f64));
+        self
+    }
+
+    /// `fakeScores`: the number on the screen runs after the score.
+    pub fn while_the_screen_shows(mut self, points: i64) -> Self {
+        let interface = self.interface.as_mut().expect("no score to run after");
+        interface.number_on_the_screen = Some(points);
         self
     }
 
@@ -401,6 +464,16 @@ impl StateCheck {
 
     pub fn duration_ms(self, ms: i64) -> Self {
         assert_eq!(self.0.duration_ms, ms, "duration");
+        self
+    }
+
+    pub fn score(self, points: i64) -> Self {
+        assert_eq!(self.0.score, Some(points), "score");
+        self
+    }
+
+    pub fn score_unknown(self) -> Self {
+        assert_eq!(self.0.score, None, "score");
         self
     }
 }
@@ -683,6 +756,218 @@ scenario! {
         let state = when_we_read_it(&heap, &mut game);
 
         then_the_state(state).chrono_ms(12_000).frame_timer(23_677);
+    }
+}
+
+scenario! {
+    /** @spec points.read::no-interface */
+    fn reads_a_game_that_has_no_interface_yet() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .at_level(2)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).level(2).score_unknown();
+    }
+}
+
+scenario! {
+    /** @spec points.read::zero-is-a-score */
+    fn reads_a_score_of_zero_as_a_score() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(0)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(0);
+    }
+}
+
+scenario! {
+    /** @spec points.read::one-player */
+    fn reads_the_score_of_the_player() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(157_605)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(157_605);
+    }
+}
+
+scenario! {
+    /** @spec points.read::two-players */
+    fn reads_the_score_of_the_first_of_two_players() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(500)
+            .and_a_second_player_at(9_000)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(500);
+    }
+}
+
+scenario! {
+    /** @spec points.read::beyond-an-integer-atom */
+    fn reads_a_score_too_large_for_an_integer_atom() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(300_000_000)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(300_000_000);
+    }
+}
+
+scenario! {
+    /** @spec points.read::below-zero */
+    fn reads_a_score_below_zero() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(-250)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(-250);
+    }
+}
+
+scenario! {
+    /** @spec points.read::not-the-number-on-the-screen */
+    fn reads_the_score_and_not_the_number_on_the_screen() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(21_020)
+            .while_the_screen_shows(20_520)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(21_020);
+    }
+}
+
+scenario! {
+    /** @spec points.read::not-a-number */
+    fn does_not_know_a_score_that_is_not_a_whole_number() {
+        for nonsense in [
+            ScoreEntry::Text,
+            ScoreEntry::Number(f64::NAN),
+            ScoreEntry::Number(f64::INFINITY),
+            ScoreEntry::Number(12.5),
+        ] {
+            let mut heap = given_a_heap()
+                .with_a_manager_and_a_game()
+                .at_level(2)
+                .with_a_score_entry(nonsense)
+                .build();
+            let found = when_we_look_for_the_game(&mut heap);
+            let mut game = then_the_game_is_found(&heap, found);
+
+            let state = when_we_read_it(&heap, &mut game);
+
+            then_the_state(state).level(2).score_unknown();
+        }
+    }
+}
+
+scenario! {
+    /** @spec points.read::an-empty-list */
+    fn does_not_know_the_score_of_an_empty_list() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .at_level(2)
+            .with_no_score_entry()
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).level(2).score_unknown();
+    }
+}
+
+scenario! {
+    /** @spec points.read::the-interface-is-rebuilt */
+    fn follows_the_interface_the_game_rebuilt() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(500)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+        then_the_state(when_we_read_it(&heap, &mut game)).score(500);
+        heap.written.the_interface_is_rebuilt(1_200);
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).score(1_200);
+    }
+}
+
+scenario! {
+    /** @spec points.read::the-interface-is-a-corpse */
+    fn does_not_read_a_score_in_recycled_memory() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .at_level(2)
+            .with_a_score_of(500)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+        then_the_state(when_we_read_it(&heap, &mut game)).score(500);
+        heap.written.the_interface_is_recycled();
+
+        let state = when_we_read_it(&heap, &mut game);
+
+        then_the_state(state).level(2).score_unknown();
+    }
+}
+
+scenario! {
+    /** @spec points.read::a-race-does-not-notice */
+    fn changes_nothing_but_the_score() {
+        let mut heap = given_a_heap()
+            .with_a_manager_and_a_game()
+            .with_a_score_of(500)
+            .build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+        let with_a_score = when_we_read_it(&heap, &mut game).expect("no state with a score");
+        let mut heap = given_a_heap().with_a_manager_and_a_game().build();
+        let found = when_we_look_for_the_game(&mut heap);
+        let mut game = then_the_game_is_found(&heap, found);
+
+        let without = when_we_read_it(&heap, &mut game).expect("no state without a score");
+
+        assert_eq!(without, State { score: None, ..with_a_score });
     }
 }
 

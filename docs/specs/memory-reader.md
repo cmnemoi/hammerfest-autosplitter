@@ -38,12 +38,13 @@ The layer produces a `State` whose every field comes from the object graph of
 the `GameMode` the game is running, or it produces nothing. It never produces a
 `State` that is partly true.
 
-Three objects carry the fields:
+Four objects carry the fields:
 
 ```text
    GameMode           dim, game_over, locked, duration_ms, end_sequence
      .world           level, previous            a GameMechanics
      .gameChrono      chrono_ms, frame_timer     a Chrono
+     .gi              score                      a GameInterface
 ```
 
 The `GameManager` carries none. It is a cheap route to the `GameMode`, and a
@@ -108,6 +109,10 @@ field is filled with a default value.
 `duration` is the field that makes this a rule rather than a taste. Reading it
 as zero would place the origin of the run at the instant of the resolution, so
 the timer would be short by the whole delay of the search, silently.
+
+The score is the one field a `State` can do without: no race depends on it. A
+score that cannot be read is unknown, and never zero. Its rule and its
+situations are in [the points mode](points-mode.md).
 
 ---
 
