@@ -2,10 +2,11 @@
 
 use alloc::vec::Vec;
 
-use hammerfest_core::{Actions, Command, GameEnd, Policy, State, TimerState};
+use hammerfest_core::{Actions, Command, GameEnd, GameEvent, Policy, State, TimerState};
 
 use crate::display::Variable;
 use crate::game::PointsGame;
+use crate::kept::Kept;
 
 /// What the player plays for. A setting says it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -19,6 +20,8 @@ pub enum Mode {
 pub enum Order {
     Timer(Command),
     Show(Variable),
+    /// Write what [`Session::kept`] holds in the splits file.
+    Save,
 }
 
 /// What one tick decided.
@@ -36,11 +39,20 @@ pub struct Session {
     current_game: CurrentGame,
     /// `None` in a race.
     points: Option<PointsGame>,
+    kept: Kept,
 }
 
 impl Session {
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(kept: Kept) -> Self {
+        Self {
+            kept,
+            ..Self::default()
+        }
+    }
+
+    /// The record, and what else outlives a game.
+    pub fn kept(&self) -> &Kept {
+        &self.kept
     }
 
     /// One tick. `read` is `None` when no game could be read.
@@ -68,14 +80,30 @@ impl Session {
             (Some(points), Some(state)) if !points.is_over() => {
                 points.read(&state);
                 let mut orders = Vec::new();
-                // A split copies the variables into the row it closes: the
-                // level left is shown before it, and the level entered after.
                 if let Some(event) = actions.event {
-                    orders.extend(points.closing_variables().into_iter().map(Order::Show));
+                    // A split copies the variables into the row it closes: the
+                    // level left is shown before it, and the level entered
+                    // after.
+                    if matches!(
+                        event,
+                        GameEvent::LevelCrossed { .. } | GameEvent::ElevatorEntered
+                    ) {
+                        points.leave_the_level();
+                        orders.extend(points.closing_variables().into_iter().map(Order::Show));
+                    }
                     points.follow(event, &state);
                 }
                 orders.extend(commands);
                 orders.extend(points.current_variables().into_iter().map(Order::Show));
+                if points.is_over() {
+                    if let Some(new_record) = points
+                        .as_a_record()
+                        .filter(|game| self.kept.record_falls_to(game))
+                    {
+                        self.kept.record = Some(new_record);
+                        orders.push(Order::Save);
+                    }
+                }
                 orders
             }
             _ => commands.collect(),

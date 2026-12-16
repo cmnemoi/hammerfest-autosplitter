@@ -4,7 +4,9 @@ use alloc::vec::Vec;
 
 use hammerfest_core::{GameEvent, Level, State, World};
 
+use crate::by_level::PointsByLevel;
 use crate::display::Variable;
+use crate::kept::Record;
 
 /// The level where every game starts, at 0 points.
 const FIRST_LEVEL: Level = Level::new(World::Adventure, 0);
@@ -14,6 +16,7 @@ pub struct PointsGame {
     total: Total,
     /// The row of the table the player is filling, once they are on a level.
     row: Option<Row>,
+    totals_on_leaving: PointsByLevel,
     is_over: bool,
 }
 
@@ -30,6 +33,24 @@ impl PointsGame {
         self.total.read(state.score);
         self.is_over = state.game_over;
         self.give_the_total_to_its_level(state);
+    }
+
+    /// The player leaves their level, and its points are final.
+    pub fn leave_the_level(&mut self) {
+        let Some(row) = &self.row else {
+            return;
+        };
+        if let Some(total) = row.total {
+            self.totals_on_leaving.set(row.level, total);
+        }
+    }
+
+    /// This game, as a record would hold it. `None` when no score was read.
+    pub fn as_a_record(&self) -> Option<Record> {
+        Some(Record {
+            total: self.total.believed?,
+            totals_on_leaving: self.totals_on_leaving.clone(),
+        })
     }
 
     /// Moves the player. The total of a level they left does not change any

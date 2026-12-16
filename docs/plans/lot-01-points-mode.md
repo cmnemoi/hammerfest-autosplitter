@@ -17,8 +17,8 @@ over this page when the two differ.
 | `points::the-mode-is-a-choice` | done |
 | `points::a-level-holds-the-points-won-in-it` | done |
 | `points::a-game-over-leaves-the-table` | done |
-| `points::a-game-that-ends-can-be-the-record` | todo |
-| `points::the-record-is-the-highest-total` | todo |
+| `points::a-game-that-ends-can-be-the-record` | done |
+| `points::the-record-is-the-highest-total` | done |
 | `points::the-best-of-each-level-is-kept` | todo |
 | `points::what-is-kept-survives-a-restart` | todo |
 | `points::the-gap-is-at-the-same-level` | todo |
@@ -194,6 +194,8 @@ sees the clock of the player restart with a new process.
 | A | `points.count::a-new-game-unseen` | another game starts and no reading shows the end of the first | the first is not judged, and gives nothing to the second |
 | A | `points.count::found-in-the-middle` | the module starts at level 12, the game ends at 80 000 | it counts, and the levels before 12 are absent from the record |
 
+Built in one commit with the next rule: neither can be seen without the other.
+
 ### `points::the-record-is-the-highest-total`: the record is the highest total
 
 | | id | given | then |
@@ -207,6 +209,8 @@ sees the clock of the player restart with a new process.
 | E | `points.record::never-a-score` | a game whose score was never read | it is not judged |
 | A | `points.record::further-but-poorer` | a game that goes to level 80 with fewer points than a record that died at 34 | the record stays |
 | A | `points.record::a-peak-is-not-a-total` | a community game reaches 90 000, then spends down to 60 000, against 70 000 | the record stays |
+
+Mutation, for both rules: 23 mutants, 17 caught, 6 that do not compile.
 
 ### `points::the-best-of-each-level-is-kept`: the best of each level is kept
 

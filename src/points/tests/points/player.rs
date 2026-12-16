@@ -1,7 +1,7 @@
 //! A player in front of the game and of LiveSplit, and what they see.
 
 use hammerfest_core::{Command, EndSequence, Level, State, World};
-use hammerfest_points::{Mode, Order, Session};
+use hammerfest_points::{Kept, Mode, Order, Session};
 
 use crate::livesplit::{LiveSplit, Variables};
 
@@ -22,7 +22,7 @@ pub struct Player {
 
 pub fn a_player() -> Player {
     Player {
-        session: Session::new(),
+        session: Session::new(Kept::default()),
         mode: Mode::Race,
         livesplit: LiveSplit::with_segments(SEGMENTS),
         game: None,
@@ -73,6 +73,12 @@ impl Player {
 
     pub fn turns_the_mode_off(mut self) -> Self {
         self.mode = Mode::Race;
+        self
+    }
+
+    /// A splits file that already holds something.
+    pub fn who_kept(mut self, kept: Kept) -> Self {
+        self.session = Session::new(kept);
         self
     }
 
@@ -232,6 +238,38 @@ impl Player {
             })
             .collect();
         assert_eq!(asked, expected);
+        self
+    }
+
+    pub fn then_there_is_no_record(self) -> Self {
+        assert_eq!(self.session.kept().record, None);
+        self
+    }
+
+    pub fn then_the_record_is(self, total: i64) -> Self {
+        let record = self.session.kept().record.as_ref().expect("no record");
+        assert_eq!(record.total, total);
+        self
+    }
+
+    /// The total of the record when it left a level, if it ever did.
+    pub fn then_the_record_left(self, level: Level, total: Option<i64>) -> Self {
+        let record = self.session.kept().record.as_ref().expect("no record");
+        assert_eq!(record.totals_on_leaving.get(level), total, "{level:?}");
+        self
+    }
+
+    pub fn then_it_was_saved(self, times: usize) -> Self {
+        assert_eq!(self.livesplit.saves, times);
+        self
+    }
+
+    pub fn then_nothing_was_saved(self) -> Self {
+        self.then_it_was_saved(0)
+    }
+
+    pub fn forgets_the_saves(mut self) -> Self {
+        self.livesplit.saves = 0;
         self
     }
 

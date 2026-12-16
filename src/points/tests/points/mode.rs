@@ -1,5 +1,5 @@
 use hammerfest_core::{EndSequence, Policy, State, TimerState};
-use hammerfest_points::{Mode, Order, Session};
+use hammerfest_points::{Kept, Mode, Order, Session};
 
 use crate::player::{a_player, a_player_for_points, level};
 
@@ -124,7 +124,7 @@ fn leaves_a_race_as_it_was() {
             TimerState::Ended,
         ] {
             let mut policy = Policy::new();
-            let mut session = Session::new();
+            let mut session = Session::new(Kept::default());
             for read in &game {
                 let actions = policy.tick(timer, *read);
                 let turn = session.tick(timer, *read, || Mode::Race);

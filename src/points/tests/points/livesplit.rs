@@ -18,6 +18,7 @@ pub struct LiveSplit {
     pub rows: Vec<Variables>,
     /// Everything it was asked, in order.
     pub orders: Vec<Order>,
+    pub saves: usize,
 }
 
 impl LiveSplit {
@@ -28,6 +29,7 @@ impl LiveSplit {
             variables: Variables::new(),
             rows: Vec::new(),
             orders: Vec::new(),
+            saves: 0,
         }
     }
 
@@ -38,6 +40,7 @@ impl LiveSplit {
                 self.variables.insert(name, text);
             }
             Order::Timer(command) => self.run(command),
+            Order::Save => self.saves += 1,
         }
     }
 

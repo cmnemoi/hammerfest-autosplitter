@@ -36,7 +36,7 @@ use alloc::vec::Vec;
 
 use asr::{future::next_tick, time::Duration, timer, Process};
 use hammerfest_core::{Command, Pacing, State, TimerState};
-use hammerfest_points::{Mode, Order, Session, Turn};
+use hammerfest_points::{Kept, Mode, Order, Session, Turn};
 
 use hammerfest_process::ProcessMemory;
 use hammerfest_reader::avm1::{Memory, Word};
@@ -97,7 +97,7 @@ async fn main() {
     let mut ticks_before_the_tabs = 0;
     // The session crosses processes: a plugin that disappears is part of the
     // story of a game.
-    let mut session = Session::new();
+    let mut session = Session::new(Kept::default());
 
     // What build is running, with the commit it was built from (`build.rs`).
     //
@@ -445,6 +445,8 @@ fn execute(orders: Vec<Order>) {
     for order in orders {
         match order {
             Order::Timer(command) => send(command),
+            // Nothing writes it yet.
+            Order::Save => {}
             Order::Show(variable) => timer::set_variable(variable.name, &variable.text),
         }
     }

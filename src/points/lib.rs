@@ -8,9 +8,13 @@
 
 extern crate alloc;
 
+mod by_level;
 mod display;
 mod game;
+mod kept;
 mod session;
 
+pub use by_level::PointsByLevel;
 pub use display::Variable;
+pub use kept::{Kept, Record};
 pub use session::{Mode, Order, Session, Turn};
