@@ -9,6 +9,8 @@ The exact rules are in [the points mode spec](../specs/points-mode.md).
 
 ## Turn it on
 
+On Linux, one command does all of this: see [Run it on Linux](run-on-linux.md).
+
 1. Make a splits file of its own for your games for points: the record lives in
    it. Do not mix two game modes, or two community games, in one file.
 2. Open the settings of the autosplitter, and tick **Points mode**.

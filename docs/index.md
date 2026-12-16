@@ -170,6 +170,7 @@ simply the old ones. Three separate checks guard against that.
 | --- | --- |
 | to install and use it | [README](../README.md) |
 | to play for points, and not for time | [Play for points](how-to/play-for-points.md) |
+| to run it on Linux | [Run it on Linux](how-to/run-on-linux.md) |
 | to run it on macOS | [Run it on macOS](how-to/run-on-macos.md) |
 | to test the Windows programs on Linux | [Run the Windows programs on Linux](how-to/run-windows-programs-on-linux.md) |
 | where the test net stands, and what is next | [TODO](../TODO.md) |

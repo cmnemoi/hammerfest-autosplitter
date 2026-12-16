@@ -1,0 +1,200 @@
+{
+  "components": [
+    {
+      "Title": {
+        "background": {
+          "Vertical": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.13
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          ]
+        },
+        "display_as_single_line": false,
+        "display_game_icon": true,
+        "show_attempt_count": true,
+        "show_category_name": true,
+        "show_finished_runs_count": false,
+        "show_game_name": true,
+        "show_platform": false,
+        "show_region": false,
+        "show_variables": true,
+        "text_alignment": "Auto",
+        "text_color": null
+      }
+    },
+    {
+      "Splits": {
+        "always_show_last_split": false,
+        "background": {
+          "Alternating": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.04
+            ]
+          ]
+        },
+        "columns": [
+          {
+            "name": "Gap",
+            "variable_name": "Gap"
+          },
+          {
+            "name": "Score",
+            "variable_name": "Score"
+          },
+          {
+            "name": "Best",
+            "variable_name": "Level best"
+          },
+          {
+            "name": "Points",
+            "variable_name": "Level points"
+          }
+        ],
+        "current_split_gradient": {
+          "Vertical": [
+            [
+              0.2,
+              0.4509804,
+              0.95686275,
+              1.0
+            ],
+            [
+              0.08235294,
+              0.20784314,
+              0.45490196,
+              1.0
+            ]
+          ]
+        },
+        "delta_drop_decimals": true,
+        "delta_time_accuracy": "Tenths",
+        "display_two_rows": false,
+        "fill_with_blank_space": true,
+        "segment_time_accuracy": "Hundredths",
+        "show_column_labels": true,
+        "show_gap_separators": true,
+        "show_thin_separators": true,
+        "split_preview_count": 1,
+        "split_time_accuracy": "Seconds",
+        "subsplit_display_mode": "CurrentGroupExpanded",
+        "visual_split_count": 16
+      }
+    },
+    {
+      "Timer": {
+        "accuracy": "Hundredths",
+        "background": "Transparent",
+        "color_override": null,
+        "digits_format": "SingleDigitSeconds",
+        "height": 60,
+        "is_segment_timer": false,
+        "show_gradient": true,
+        "timing_method": null
+      }
+    }
+  ],
+  "general": {
+    "ahead_gaining_time_color": [
+      0.0,
+      0.8,
+      0.21333352,
+      1.0
+    ],
+    "ahead_losing_time_color": [
+      0.38000003,
+      0.82000005,
+      0.49733347,
+      1.0
+    ],
+    "background": {
+      "Plain": [
+        0.06,
+        0.06,
+        0.06,
+        1.0
+      ]
+    },
+    "behind_gaining_time_color": [
+      0.82000005,
+      0.38000003,
+      0.38000003,
+      1.0
+    ],
+    "behind_losing_time_color": [
+      0.8,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "best_segment_color": [
+      1.0,
+      0.8333334,
+      0.0,
+      1.0
+    ],
+    "direction": "Vertical",
+    "not_running_color": [
+      0.67,
+      0.67,
+      0.67,
+      1.0
+    ],
+    "paused_color": [
+      0.48,
+      0.48,
+      0.48,
+      1.0
+    ],
+    "personal_best_color": [
+      0.08000004,
+      0.64733326,
+      1.0,
+      1.0
+    ],
+    "separators_color": [
+      1.0,
+      1.0,
+      1.0,
+      0.35
+    ],
+    "text_color": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "text_font": null,
+    "text_shadow": [
+      0.0,
+      0.0,
+      0.0,
+      0.5
+    ],
+    "thin_separators_color": [
+      1.0,
+      1.0,
+      1.0,
+      0.09
+    ],
+    "timer_font": null,
+    "times_font": null
+  }
+}

@@ -90,7 +90,12 @@ commit leaves the module fit to ship: the mode stays off by default.
 ## Delivery
 
 Every rule is built. No real game was played: the lot is done once the player
-has checked this, on EternalTwin for Linux.
+has checked this, on EternalTwin for Linux. `mise run livesplit:points` opens
+what it takes: see [Run it on Linux](../how-to/run-on-linux.md).
+
+On 2026-12-16, the window of LiveSplit One 0.9.1 showed the gaps, kept the
+record across a restart, and offered to save after a death on level 0. The game
+was the process that looks like Ruffle, so the boxes stay empty.
 
 - [ ] `Score` follows the score of the game, above zero too
 - [ ] the rows of the levels add up to it, through a dimension and an umbrella

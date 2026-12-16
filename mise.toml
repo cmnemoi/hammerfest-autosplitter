@@ -138,6 +138,11 @@ description = "Run the module in LiveSplit's runtime against the game running he
 depends = ["build"]
 run = "cargo run --release --manifest-path src/harness/Cargo.toml --target-dir target/harness --bin hammerfest-harness --"
 
+[tasks."livesplit:points"]
+description = "Open a LiveSplit for Linux ready for a game played for points, with the module built here (--reset forgets the record)"
+depends = ["build"]
+run = "scripts/points_livesplit.sh"
+
 [tasks."e2e:points"]
 description = "Play for points in front of the module, in LiveSplit's runtime, with a process that looks like Ruffle (Linux)"
 # It needs no game. Not in the CI: it builds wasmtime, as `e2e` does.
