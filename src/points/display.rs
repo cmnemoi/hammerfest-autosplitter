@@ -1,5 +1,6 @@
 //! What LiveSplit shows of the points, as text.
 
+use alloc::format;
 use alloc::string::{String, ToString};
 
 /// A named text LiveSplit can show beside the timer, or in a column.
@@ -21,6 +22,16 @@ impl Variable {
         Self {
             name: "Level best",
             text: points_or_dash(points),
+        }
+    }
+
+    pub fn gap(points: Option<i64>) -> Self {
+        Self {
+            name: "Gap",
+            text: match points {
+                Some(ahead) if ahead > 0 => format!("+{}", spaced(ahead)),
+                _ => points_or_dash(points),
+            },
         }
     }
 

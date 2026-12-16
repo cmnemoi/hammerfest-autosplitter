@@ -87,7 +87,10 @@ impl Session {
     fn start_a_game(&mut self, mode: Mode) {
         let (game_end, points) = match mode {
             Mode::Race => (GameEnd::ResetsTheTimer, None),
-            Mode::Points => (GameEnd::KeepsTheTable, Some(PointsGame::default())),
+            Mode::Points => (
+                GameEnd::KeepsTheTable,
+                Some(PointsGame::against(self.kept.record.clone())),
+            ),
         };
         self.policy.set_game_end(game_end);
         self.points = points;

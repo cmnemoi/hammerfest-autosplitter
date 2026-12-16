@@ -266,8 +266,9 @@ Origin: measured on 2026-12-16, under Linux.
 The gap is measured on leaving a level, with the record that stood when the
 game began. The level is a world and a number, and never a row of the table.
 
-Past the last level of the record, the gap is against its final total: the
-player sees by how much they beat it.
+Past the last level the record left, the gap is against its final total: the
+player sees by how much they beat it. The level where the record died counts
+as past: it was never left.
 
 Origin: user decisions, 2026-12-16.
 

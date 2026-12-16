@@ -21,7 +21,7 @@ over this page when the two differ.
 | `points::the-record-is-the-highest-total` | done |
 | `points::the-best-of-each-level-is-kept` | done |
 | `points::what-is-kept-survives-a-restart` | done |
-| `points::the-gap-is-at-the-same-level` | todo |
+| `points::the-gap-is-at-the-same-level` | done |
 
 `mise run progress` prints that table.
 
@@ -269,3 +269,6 @@ existed. The code no longer makes the difference, and none survives.
 | A | `points.gap::a-dimension-the-record-missed` | this game visits an optional dimension, the record did not | `-` inside, and the next level is compared |
 | A | `points.gap::the-record-falls-in-the-middle` | the total passes the final total of the record at level 20 | the gaps that follow are still against the old record |
 | A | `points.gap::a-level-left-twice` | a community game sends the player back to a level already left | each leaving is compared with the last one of the record |
+
+Mutation: 31 mutants, 1 survivor. It is equivalent: a level the record left is
+found before the two numbers are compared, so they are never equal there.

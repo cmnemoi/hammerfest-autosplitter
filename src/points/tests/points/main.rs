@@ -8,6 +8,7 @@ mod random;
 
 mod bests;
 mod ends;
+mod gap;
 mod levels;
 mod mode;
 mod record;

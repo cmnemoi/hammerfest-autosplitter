@@ -17,10 +17,21 @@ pub struct PointsGame {
     /// The row of the table the player is filling, once they are on a level.
     row: Option<Row>,
     totals_on_leaving: PointsByLevel,
+    /// The record as it stood when the game started.
+    record_to_beat: Option<Record>,
+    /// Ahead of the record, or behind it, on leaving the last level.
+    gap: Option<i64>,
     is_over: bool,
 }
 
 impl PointsGame {
+    pub fn against(record_to_beat: Option<Record>) -> Self {
+        Self {
+            record_to_beat,
+            ..Self::default()
+        }
+    }
+
     /// The elevator ends a game, and so does a game over. What the game says
     /// past that point is not followed any more.
     pub fn is_over(&self) -> bool {
@@ -43,6 +54,12 @@ impl PointsGame {
         if let Some(total) = row.total {
             self.totals_on_leaving.set(row.level, total);
         }
+        self.gap = self.gap_to_the_record(row);
+    }
+
+    fn gap_to_the_record(&self, row: &Row) -> Option<i64> {
+        let record = self.record_to_beat.as_ref()?;
+        Some(row.total? - record.total_to_beat_on_leaving(row.level)?)
     }
 
     /// The points of the level in progress, when they are all known, and all
@@ -102,6 +119,7 @@ impl PointsGame {
             Variable::score(score),
             Variable::level_points(row.and_then(Row::points)),
             Variable::level_best(row.and_then(|row| row.best_to_beat)),
+            Variable::gap(self.gap),
         ]
         .into()
     }
