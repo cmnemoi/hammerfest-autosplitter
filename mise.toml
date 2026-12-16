@@ -4,6 +4,7 @@ uv = "latest"
 pre-commit = "4.6.2"
 # The prebuilt binary, not the `cargo:` backend, which compiles it from source.
 "github:taiki-e/cargo-llvm-cov" = "0.9.1"
+"github:sourcefrog/cargo-mutants" = "27.1.0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["rust", "python"]
@@ -93,6 +94,10 @@ env = { READ_COST_UPDATE = "1" }
 [tasks.spec-coverage]
 description = "Which spec ids have no test yet"
 run = "uv run python scripts/spec_coverage.py"
+
+[tasks.mutants]
+description = "Changes the code one spot at a time, and says which changes no test sees"
+run = "cargo mutants --workspace"
 
 [tasks.progress]
 description = "Where the lot in progress stands, rule by rule"

@@ -34,3 +34,6 @@ fixtures/*
 
 # What `mise run coverage` writes for Codecov.
 lcov.info
+
+# What cargo-mutants writes.
+mutants.out*/
