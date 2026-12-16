@@ -164,3 +164,20 @@ run = "uv run python scripts/replay_fixture.py"
 [tasks.capture-heap]
 description = "Record the memory of the Flash plugin or of a Flash projector as a replayable fixture, on Windows or Linux"
 run = "uv run python scripts/capture_heap.py"
+
+[tasks."wine:setup"]
+description = "Create the distrobox, and install EternalTwin and LiveSplit for Windows in it"
+run = "scripts/wine_box.sh setup"
+
+[tasks."wine:etwin"]
+description = "Start EternalTwin for Windows, under Wine"
+run = "scripts/wine_box.sh etwin"
+
+[tasks."wine:livesplit"]
+description = "Build the autosplitter, and start LiveSplit for Windows with it, under Wine"
+depends = ["build"]
+run = "scripts/wine_box.sh livesplit"
+
+[tasks."wine:stop"]
+description = "Stop every Windows program that runs under Wine for this project"
+run = "scripts/wine_box.sh stop"
