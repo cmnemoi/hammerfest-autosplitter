@@ -251,3 +251,73 @@ fn skips_the_levels_of_a_warp_zone() {
         .enters(dimension(37))
         .then_the_timer_was_asked(&[Start, Split, Split, SkipSplit, SkipSplit]);
 }
+
+// -- what the player is told -------------------------------------------------
+
+/// @spec points.told::in-progress
+#[test]
+fn says_the_game_is_in_progress() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(500)
+        .then_sees("Game", "In progress");
+}
+
+/// @spec points.told::against-the-record
+#[test]
+fn says_the_game_is_over_and_how_it_compares() {
+    for (total, text) in [
+        (1_250, "Over, new record: +250"),
+        (1_000, "Over, record equalled"),
+        (400, "Over, record missed: −600"),
+    ] {
+        a_player_for_points()
+            .starts_a_game()
+            .has(1_000)
+            .dies_for_good()
+            .starts_a_game()
+            .then_sees("Game", "In progress")
+            .has(total)
+            .dies_for_good()
+            .then_sees("Game", text);
+    }
+}
+
+/// @spec points.told::the-first-record
+#[test]
+fn says_the_first_record_is_one() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(1_000)
+        .dies_for_good()
+        .then_sees("Game", "Over, first record");
+}
+
+/// @spec points.told::no-point-and-no-record
+#[test]
+fn says_only_that_a_game_without_a_point_is_over() {
+    a_player_for_points()
+        .starts_a_game()
+        .dies_for_good()
+        .then_sees("Game", "Over");
+}
+
+/// @spec points.told::no-score
+#[test]
+fn says_only_that_a_game_without_a_score_is_over() {
+    a_player_for_points()
+        .waits_in_the_menus()
+        .joins_a_game_without_a_score()
+        .dies_for_good()
+        .then_sees("Game", "Over");
+}
+
+/// @spec points.told::the-elevator
+#[test]
+fn says_the_game_is_over_at_the_elevator() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(1_000)
+        .takes_the_elevator()
+        .then_sees("Game", "Over, first record");
+}

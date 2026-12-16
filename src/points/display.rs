@@ -10,6 +10,17 @@ pub struct Variable {
     pub text: String,
 }
 
+/// Where a game stands, and what it did to the record.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Progress {
+    Playing,
+    /// Nothing to compare: no point, or a score that was never read.
+    Over,
+    OverWithAFirstRecord,
+    /// The final total, less the one of the record.
+    OverAgainstARecord(i64),
+}
+
 impl Variable {
     pub fn score(total: Option<i64>) -> Self {
         Self {
@@ -28,9 +39,24 @@ impl Variable {
     pub fn gap(points: Option<i64>) -> Self {
         Self {
             name: "Gap",
-            text: match points {
-                Some(ahead) if ahead > 0 => format!("+{}", spaced(ahead)),
-                _ => points_or_dash(points),
+            text: points.map_or_else(|| UNKNOWN.to_string(), signed),
+        }
+    }
+
+    pub fn game(progress: Progress) -> Self {
+        Self {
+            name: "Game",
+            text: match progress {
+                Progress::Playing => "In progress".to_string(),
+                Progress::Over => "Over".to_string(),
+                Progress::OverWithAFirstRecord => "Over, first record".to_string(),
+                Progress::OverAgainstARecord(0) => "Over, record equalled".to_string(),
+                Progress::OverAgainstARecord(ahead) if ahead > 0 => {
+                    format!("Over, new record: {}", signed(ahead))
+                }
+                Progress::OverAgainstARecord(behind) => {
+                    format!("Over, record missed: {}", signed(behind))
+                }
             },
         }
     }
@@ -51,6 +77,15 @@ const DIGITS_IN_A_GROUP: usize = 3;
 
 fn points_or_dash(points: Option<i64>) -> String {
     points.map_or_else(|| UNKNOWN.to_string(), spaced)
+}
+
+/// The same, with a `+` in front of points ahead.
+fn signed(points: i64) -> String {
+    if points > 0 {
+        format!("+{}", spaced(points))
+    } else {
+        spaced(points)
+    }
 }
 
 /// `1234567` becomes `1 234 567`.

@@ -18,14 +18,15 @@ On Linux, one command does all of this: see [Run it on Linux](run-on-linux.md).
 
 ## Show the points
 
-The autosplitter publishes four variables:
+The autosplitter publishes five variables:
 
 | variable | what it shows |
 | --- | --- |
 | `Level points` | the points won in the level |
 | `Level best` | the most points you ever won in that level |
 | `Score` | the score of the game |
-| `Gap` | the score on leaving the level, against your record at the same level |
+| `Gap` | the points of the level, less the ones your record won in the same level |
+| `Game` | whether the game goes on, and how it compares with your record once it is over |
 
 In the layout of LiveSplit, open the settings of the **Splits**, add a column,
 and choose **Custom Variable** as its type. Its name is the name of the
@@ -34,7 +35,8 @@ players. A **Text** component can show `Score` alone, in the place of the timer:
 the time says nothing here.
 
 LiveSplit does not colour these texts as it does a time. A `+` is ahead of the
-record, a `−` is behind.
+record, a `−` is behind. On entering a level, the gap starts below zero: it is
+what your record won there, and it rises with your points.
 
 A `-` says there is nothing to show: no record yet, a level the record jumped
 over, or a game the autosplitter found after its start.

@@ -23,6 +23,7 @@ over this page when the two differ.
 | `points::the-best-of-each-level-is-kept` | done |
 | `points::what-is-kept-survives-a-restart` | done |
 | `points::the-gap-is-at-the-same-level` | done |
+| `points::the-end-of-a-game-is-told` | done |
 
 `mise run progress` prints that table.
 
@@ -38,7 +39,7 @@ All taken by the user on 2026-12-16.
 | --- | --- |
 | D1 | a game over can make a record, as the elevator does |
 | D2 | a game left in the middle makes no record, and its levels can still be bests |
-| D3 | past the last level of the record, the gap is against its final total |
+| D3 | ~~past the last level of the record, the gap is against its final total~~ replaced after the first real games: the gap compares one level, and there is none past the record |
 | D4 | on a tie, the latest game becomes the record |
 | D5 | the setting takes effect at the next game |
 | D6 | one module with a setting, and not a second module: LiveSplit ties one module to a game name, and the choice then follows the splits file |
@@ -272,22 +273,35 @@ test of this crate reaches. `mise run e2e:points` checks it.
 Mutation: 2 survivors, about a version older than the first, which never
 existed. The code no longer makes the difference, and none survives.
 
-### `points::the-gap-is-at-the-same-level`: the gap is against the record, at the same level
+### `points::the-gap-is-at-the-same-level`: the gap is against the record, in the same level
 
 | | id | given | then |
 | --- | --- | --- | --- |
 | Z | `points.gap::no-record` | no record | the gap is `-` |
-| O | `points.gap::ahead` | 32 000 on leaving 11, the record had 30 750 | `+1 250` |
-| O | `points.gap::behind` | 44 250 on leaving 12, the record had 45 050 | `−800` |
-| B | `points.gap::level-with-it` | the same total as the record | `0`, without a sign |
+| O | `points.gap::ahead` | 1 500 points in a level where the record won 1 000 | `+500` |
+| O | `points.gap::behind` | 2 500 points in a level where the record won 3 000 | `−500` |
+| B | `points.gap::level-with-it` | the same points as the record in that level, from another total | `0`, without a sign |
+| B | `points.gap::past-the-record` | a level after the last one the record left, the one where it died included | `-` |
+| M | `points.gap::never-added-up` | `+500`, then `−500`, then 100 more than the record | the third row shows `+100` |
 | M | `points.gap::an-umbrella-in-this-game` | this game skips 43 and 44, the record played them | 43 and 44 show nothing, and 45 is compared |
-| M | `points.gap::an-umbrella-in-the-record` | the record skipped 43, this game plays it | 43 shows `-`, and 44 is compared when the record has it |
-| B | `points.gap::past-the-record` | the record died at level 34 with 70 000, this game leaves 35 with 71 000 | `+1 000` |
-| I | `points.gap::between-two-crossings` | the player is inside a level | the gap shown is the one of the last level left |
+| M | `points.gap::an-umbrella-in-the-record` | the record skipped 43, this game plays it | 43 shows `-`, and 44 is compared |
+| I | `points.gap::inside-a-level` | the player enters a level where the record won 4 000, and wins 4 100 | `−4 000` on entering, then `+100` |
+| E | `points.gap::a-record-found-in-the-middle` | the first level of the record is 12 | 12 shows `-`, and 13 is compared |
 | A | `points.gap::the-same-number-in-another-world` | level 34 of `xml_deepnight`, and a record that only has the 34 of the adventure | `-`, and never a gap between two worlds |
 | A | `points.gap::a-dimension-the-record-missed` | this game visits an optional dimension, the record did not | `-` inside, and the next level is compared |
 | A | `points.gap::the-record-falls-in-the-middle` | the total passes the final total of the record at level 20 | the gaps that follow are still against the old record |
-| A | `points.gap::a-level-left-twice` | a community game sends the player back to a level already left | each leaving is compared with the last one of the record |
+| A | `points.gap::sent-back` | a community game sends the player back, and one row holds two levels | `-` |
 
-Mutation: 31 mutants, 1 survivor. It is equivalent: a level the record left is
-found before the two numbers are compared, so they are never equal there.
+### `points::the-end-of-a-game-is-told`: the end of a game is told
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Over` |
+| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Over, first record` |
+| O | `points.told::in-progress` | a game that goes on | `In progress` |
+| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Over, new record: +250`, `Over, record equalled` or `Over, record missed: −600` |
+| I | `points.told::the-elevator` | the elevator | said at once, and not at the game over that follows |
+| E | `points.told::no-score` | a game whose score was never read | `Over` |
+
+Mutation, for this rule and the new gap: 39 mutants, 1 survivor. It is
+equivalent: a gap of zero has its own text, so `> 0` and `>= 0` are the same.

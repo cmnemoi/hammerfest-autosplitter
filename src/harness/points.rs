@@ -272,6 +272,10 @@ impl Session {
         in_columns(&self.table.lock().unwrap().variables)
     }
 
+    fn shown(&self, name: &str) -> String {
+        self.table.lock().unwrap().variables[name].clone()
+    }
+
     fn rows(&self) -> usize {
         self.table.lock().unwrap().rows.len()
     }
@@ -342,18 +346,19 @@ fn main() {
     second.enters("xml_adventure", 14);
     second.dies();
     assert_eq!(second.rows(), 5);
+    assert_eq!(second.shown("Game"), "Over, new record: +1 250");
     assert_eq!(second.row(0), "1 250 | 1 000 | 1 250 | +250");
-    assert_eq!(second.row(1), "4 000 | 4 500 | 5 250 | −250");
+    assert_eq!(second.row(1), "4 000 | 4 500 | 5 250 | −500");
     assert_eq!(second.row(2), " |  |  | ");
     assert_eq!(second.row(3), " |  |  | ");
-    assert_eq!(second.row(4), "2 000 | - | 7 250 | +1 250");
+    assert_eq!(second.row(4), "2 000 | - | 7 250 | -");
 
     println!("Another game empties the table, and makes no record");
     second.starts_a_game();
     second.wins(10);
     second.dies();
     assert_eq!(second.rows(), 0);
-    assert_eq!(second.now(), "10 | 1 250 | 10 | -");
+    assert_eq!(second.now(), "10 | 1 250 | 10 | −1 240");
     let saved = second.closes();
     assert!(text_of(&saved, "points_record").starts_with("v1 total=7250 "));
 

@@ -32,7 +32,7 @@ today.
 | points of a level | what the total gained between entering that level and leaving it |
 | record | the best game kept: its total on leaving each level, and its final total |
 | best of a level | the most points ever won in that level, in any game: what a gold segment is to a time |
-| gap | the total on leaving a level, less the total of the record there |
+| gap | the points of a level, less the points the record won in it |
 
 ## Facts the rules rest on
 
@@ -275,33 +275,60 @@ Origin: measured on 2026-12-16, under Linux.
 | E | `points.store::a-later-format` | a record, or bests, in the format of another version of the module | they are not read, and not overwritten |
 | A | `points.store::another-splits-file` | the player opens another splits file | the record is the one of that file |
 
-### The gap is against the record, at the same level
+### The gap is against the record, in the same level
 
 `{#points::the-gap-is-at-the-same-level}`
 
-The gap is measured on leaving a level, with the record that stood when the
-game began. The level is a world and a number, and never a row of the table.
+The gap of a level is the points won in it, less the points the record won in
+the same one. Gaps are never added up. The record is the one that stood when
+the game began. The level is a world and a number, and never a row of the
+table.
 
-Past the last level the record left, the gap is against its final total: the
-player sees by how much they beat it. The level where the record died counts
-as past: it was never left.
+It moves with the points: on entering a level, it shows all the points the
+record won there, still to win.
 
-Origin: user decisions, 2026-12-16.
+A level the record never left has no gap, the one where it died included: there
+is nothing finished to compare with.
+
+Origin: user decision, 2026-12-16, after the first real games. The gap was
+between the two totals before that.
 
 | | id | given | then |
 | --- | --- | --- | --- |
 | Z | `points.gap::no-record` | no record | the gap is `-` |
-| O | `points.gap::ahead` | 32 000 on leaving 11, the record had 30 750 | `+1 250` |
-| O | `points.gap::behind` | 44 250 on leaving 12, the record had 45 050 | `−800` |
-| B | `points.gap::level-with-it` | the same total as the record | `0`, without a sign |
+| O | `points.gap::ahead` | 1 500 points in a level where the record won 1 000 | `+500` |
+| O | `points.gap::behind` | 2 500 points in a level where the record won 3 000 | `−500` |
+| B | `points.gap::level-with-it` | the same points as the record in that level, from another total | `0`, without a sign |
+| B | `points.gap::past-the-record` | a level after the last one the record left, the one where it died included | `-` |
+| M | `points.gap::never-added-up` | `+500`, then `−500`, then 100 more than the record | the third row shows `+100` |
 | M | `points.gap::an-umbrella-in-this-game` | this game skips 43 and 44, the record played them | 43 and 44 show nothing, and 45 is compared |
-| M | `points.gap::an-umbrella-in-the-record` | the record skipped 43, this game plays it | 43 shows `-`, and 44 is compared when the record has it |
-| B | `points.gap::past-the-record` | the record died at level 34 with 70 000, this game leaves 35 with 71 000 | `+1 000` |
-| I | `points.gap::between-two-crossings` | the player is inside a level | the gap shown is the one of the last level left |
+| M | `points.gap::an-umbrella-in-the-record` | the record skipped 43, this game plays it | 43 shows `-`, and 44 is compared |
+| I | `points.gap::inside-a-level` | the player enters a level where the record won 4 000, and wins 4 100 | `−4 000` on entering, then `+100` |
+| E | `points.gap::a-record-found-in-the-middle` | the first level of the record is 12 | 12 shows `-`, and 13 is compared |
 | A | `points.gap::the-same-number-in-another-world` | level 34 of `xml_deepnight`, and a record that only has the 34 of the adventure | `-`, and never a gap between two worlds |
 | A | `points.gap::a-dimension-the-record-missed` | this game visits an optional dimension, the record did not | `-` inside, and the next level is compared |
 | A | `points.gap::the-record-falls-in-the-middle` | the total passes the final total of the record at level 20 | the gaps that follow are still against the old record |
-| A | `points.gap::a-level-left-twice` | a community game sends the player back to a level already left | each leaving is compared with the last one of the record |
+| A | `points.gap::sent-back` | a community game sends the player back, and one row holds two levels | `-` |
+
+### The end of a game is told
+
+`{#points::the-end-of-a-game-is-told}`
+
+After a game over, the table stays where the player left it, so nothing in it
+says that the game ended. The variable `Game` does, and says how the final total
+compares with the record the game had to beat.
+
+Origin: user decision, 2026-12-16. A player who quit a game with the keys of the
+game took it for a game that was still running.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Over` |
+| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Over, first record` |
+| O | `points.told::in-progress` | a game that goes on | `In progress` |
+| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Over, new record: +250`, `Over, record equalled` or `Over, record missed: −600` |
+| I | `points.told::the-elevator` | the elevator | said at once, and not at the game over that follows |
+| E | `points.told::no-score` | a game whose score was never read | `Over` |
 
 ---
 
@@ -323,6 +350,10 @@ in the middle.
 
 - If the module loses the game while the player crosses a level, the points won
   out of its sight go to the level entered, and can make it a false best.
+
+- A community game that sends the player back, then lets them leave a level a
+  second time, makes the record of that one level wrong: the record keeps the
+  total of the last leaving only.
 
 - LiveSplit for Windows was not tested with a settings map: see
   `{#points::what-is-kept-survives-a-restart}`.

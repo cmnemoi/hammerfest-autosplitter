@@ -1,8 +1,9 @@
 //! What a player keeps from one game to the next.
 
-use hammerfest_core::{Level, World};
+use hammerfest_core::Level;
 
 use crate::by_level::PointsByLevel;
+use crate::game::FIRST_LEVEL;
 use crate::storage::OtherFormat;
 
 /// One whole game: the best, when it is kept.
@@ -13,23 +14,22 @@ pub struct Record {
 }
 
 impl Record {
-    /// What the record had when it left this level: the total to beat there.
+    /// The points the record won in a level it left.
     ///
-    /// Past its last level, its final total. `None` on a level the record
-    /// jumped over, or in a dimension it did not visit.
+    /// `None` on a level it jumped over, never reached or died in. `None` too
+    /// on its first level when that is not where a game starts: the module
+    /// found that game in the middle.
     ///
     /// @spec points::the-gap-is-at-the-same-level
-    pub fn total_to_beat_on_leaving(&self, level: Level) -> Option<i64> {
-        self.totals_on_leaving
-            .get(level)
-            .or_else(|| self.ended_before(level).then_some(self.total))
-    }
-
-    /// Only the adventure has an order: a dimension is never past the end.
-    fn ended_before(&self, level: Level) -> bool {
-        let mut levels_left = self.totals_on_leaving.iter().map(|(left, _)| left);
-        level.world == World::Adventure
-            && levels_left.all(|left| left.world != World::Adventure || left.id < level.id)
+    pub fn points_won_in(&self, level: Level) -> Option<i64> {
+        let mut total_on_entering = (level == FIRST_LEVEL).then_some(0);
+        for (left, total) in self.totals_on_leaving.iter() {
+            if left == level {
+                return Some(total - total_on_entering?);
+            }
+            total_on_entering = Some(total);
+        }
+        None
     }
 }
 

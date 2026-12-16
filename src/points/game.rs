@@ -5,11 +5,11 @@ use alloc::vec::Vec;
 use hammerfest_core::{GameEvent, Level, State, World};
 
 use crate::by_level::PointsByLevel;
-use crate::display::Variable;
+use crate::display::{Progress, Variable};
 use crate::kept::{LevelWon, Record};
 
 /// The level where every game starts, at 0 points.
-const FIRST_LEVEL: Level = Level::new(World::Adventure, 0);
+pub const FIRST_LEVEL: Level = Level::new(World::Adventure, 0);
 
 #[derive(Default)]
 pub struct PointsGame {
@@ -19,8 +19,6 @@ pub struct PointsGame {
     totals_on_leaving: PointsByLevel,
     /// The record as it stood when the game started.
     record_to_beat: Option<Record>,
-    /// Ahead of the record, or behind it, on leaving the last level.
-    gap: Option<i64>,
     is_over: bool,
 }
 
@@ -54,12 +52,29 @@ impl PointsGame {
         if let Some(total) = row.total {
             self.totals_on_leaving.set(row.level, total);
         }
-        self.gap = self.gap_to_the_record(row);
     }
 
-    fn gap_to_the_record(&self, row: &Row) -> Option<i64> {
+    /// The points of the level in progress, less the ones the record won in
+    /// the same level.
+    ///
+    /// @spec points::the-gap-is-at-the-same-level
+    fn gap(&self) -> Option<i64> {
+        let won = self.level_won()?;
         let record = self.record_to_beat.as_ref()?;
-        Some(row.total? - record.total_to_beat_on_leaving(row.level)?)
+        Some(won.points - record.points_won_in(won.level)?)
+    }
+
+    /// @spec points::the-end-of-a-game-is-told
+    fn progress(&self) -> Progress {
+        if !self.is_over {
+            return Progress::Playing;
+        }
+        let record = self.record_to_beat.as_ref().map(|record| record.total);
+        match (self.total.believed, record) {
+            (Some(total), Some(record)) => Progress::OverAgainstARecord(total - record),
+            (Some(total), None) if total > 0 => Progress::OverWithAFirstRecord,
+            _ => Progress::Over,
+        }
     }
 
     /// The points of the level in progress, when they are all known, and all
@@ -119,7 +134,8 @@ impl PointsGame {
             Variable::score(score),
             Variable::level_points(row.and_then(Row::points)),
             Variable::level_best(row.and_then(|row| row.best_to_beat)),
-            Variable::gap(self.gap),
+            Variable::gap(self.gap()),
+            Variable::game(self.progress()),
         ]
         .into()
     }
