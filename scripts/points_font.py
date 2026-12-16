@@ -10,7 +10,7 @@ LiveSplit colours a time, and not a text a module sends. It does draw a font
 that has colours. So this font reads what it shows:
 
 - after a `+`, a number is green, and after a `−`, it is red;
-- after a word joiner, U+2060, a number is as large as the timer.
+- after a word joiner, U+2060, a number is twice as large, half the size of the timer.
 
 The glyphs are those of Fira Sans, the font LiveSplit uses. Its license, the
 SIL Open Font License, lets a changed copy be shared under another name.
@@ -51,9 +51,9 @@ LICENSE = (
 )
 
 UNITS_PER_EM = 1000
-# LiveSplit writes a text at 0.6 of a row, and the timer at 60 pixels of a row
-# of 24.
-LARGE = (60 / 24) / 0.6
+# LiveSplit writes a text at 0.6 of a row of 24 pixels, and the timer at 60
+# pixels. The score takes half of that: a whole timer was too much.
+LARGE = (30 / 24) / 0.6
 # The green LiveSplit gives to a time ahead, and a red lighter than its own: the
 # row in progress is blue, and often behind.
 GREEN, RED = (0.0, 0.8, 0.2133, 1.0), (1.0, 0.3, 0.3, 1.0)

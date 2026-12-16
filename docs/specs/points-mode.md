@@ -336,7 +336,7 @@ game took it for a game that was still running.
 
 LiveSplit colours a time, and not the text of a module. It does draw a font that
 has colours. So the layout for points uses a font of its own, which reads the
-text: green after a `+`, red after a `−`, and as large as the timer after the
+text: green after a `+`, red after a `−`, and twice as large after the
 mark that opens the score. Without that font, the same text is plain.
 
 The mark is not a space: LiveSplit One cuts the spaces that open a text, when the

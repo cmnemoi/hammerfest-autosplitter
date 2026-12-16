@@ -87,13 +87,7 @@
         "split_preview_count": 1,
         "split_time_accuracy": "Seconds",
         "subsplit_display_mode": "CurrentGroupExpanded",
-        "visual_split_count": 15
-      }
-    },
-    {
-      "BlankSpace": {
-        "background": "Transparent",
-        "size": 18
+        "visual_split_count": 16
       }
     },
     {

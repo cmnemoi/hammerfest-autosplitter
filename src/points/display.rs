@@ -77,7 +77,7 @@ const UNKNOWN: &str = "-";
 /// The sign LiveSplit puts in front of a negative time.
 const MINUS: char = '−';
 /// Opens the score, and is not seen: a word joiner. It tells the font of the
-/// layout to show the number as large as a timer. A space would not do, since
+/// layout to show the number in large digits. A space would not do, since
 /// LiveSplit One cuts the ones that open a text.
 const SHOWN_LARGE: char = '\u{2060}';
 /// Between two groups of digits. The font of the layout gives one colour to a

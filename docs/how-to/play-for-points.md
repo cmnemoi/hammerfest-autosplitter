@@ -37,7 +37,7 @@ the time says nothing here.
 On entering a level, the gap starts below zero: it is what your record won there,
 and it rises with your points. A `+` is ahead of the record, a `−` is behind.
 
-To see them in green and red, and the score as large as a timer, install the font
+To see them in green and red, and the score in large digits, install the font
 [`scripts/points_font.ttf`](../../scripts/points_font.ttf), and choose
 **Hammerfest Points** as the **Custom Times Font** of the layout. On Linux,
 `mise run livesplit:points` does it. It was tried in LiveSplit One under Linux
