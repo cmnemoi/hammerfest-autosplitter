@@ -5,6 +5,8 @@ pre-commit = "4.6.2"
 # The prebuilt binary, not the `cargo:` backend, which compiles it from source.
 "github:taiki-e/cargo-llvm-cov" = "0.9.1"
 "github:sourcefrog/cargo-mutants" = "27.1.0"
+# For the component of LiveSplit for Windows. It builds and tests under Linux.
+dotnet = "10.0.401"
 
 [settings]
 idiomatic_version_file_enable_tools = ["rust", "python"]
@@ -32,9 +34,17 @@ description = "Run the slow tests: the replays of real captures, and the read co
 # `times_the_first_search`, a measure.
 run = "cargo test --workspace -- --ignored replay::tests:: read_cost::situations:: --skip smallest_set_of_regions --skip times_the_first_search"
 
+[tasks."test:windows"]
+description = "Run the tests of the component for LiveSplit for Windows"
+run = "dotnet test src/windows/tests --nologo"
+
+[tasks."pack:points"]
+description = "Make the zip a player installs to play for points in LiveSplit for Windows"
+run = "scripts/points_pack.sh"
+
 [tasks.test]
 description = "Run every test: the fast ones, then the slow ones"
-depends = ["test:unit"]
+depends = ["test:unit", "test:windows"]
 run = "mise run test:slow"
 
 [tasks.lint]

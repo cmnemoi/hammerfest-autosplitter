@@ -1,4 +1,4 @@
-# Publishes the module, and nothing else.
+# Publishes the module, and the zip to play for points on Windows.
 #
 # `release-please` reads the conventional commits since the last tag and keeps
 # one pull request open with the next version and the changelog. Nothing is
@@ -6,13 +6,15 @@
 # LiveSplit user re-downloads the module on every activation, so a bad release
 # reaches everyone at once and there is no way to pin an old one.
 #
-# The release carries one file, `hammerfest_autosplitter.wasm`. The name never
+# The release carries `hammerfest_autosplitter.wasm`. Its name never
 # changes, because the LiveSplit registry holds a fixed URL and downloads
 # whatever sits behind it:
 #
 #     https://github.com/cmnemoi/hammerfest-autosplitter/releases/latest/download/hammerfest_autosplitter.wasm
 #
 # So a new release reaches every user with no change to the registry.
+#
+# It also carries `hammerfest-points.zip`, which a player installs by hand.
 name: Continuous Delivery
 
 # It waits for the integration to pass. Building an artefact from a commit
@@ -55,9 +57,11 @@ jobs:
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - run: mise run build
-      - name: Attach the module to the release
+      - run: mise run pack:points
+      - name: Attach the module and the points pack to the release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
           gh release upload ${{ needs.release.outputs.tag }}
           target/wasm32-unknown-unknown/release/hammerfest_autosplitter.wasm
+          target/windows/hammerfest-points.zip

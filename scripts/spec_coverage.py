@@ -60,7 +60,7 @@ def markers_in_text(text: str) -> set[str]:
 def ids_in_code() -> set[str]:
     """Every id an `@spec` marker names, in a test or in the code."""
     found: set[str] = set()
-    for source in (ROOT / "src").rglob("*.rs"):
+    for source in [*(ROOT / "src").rglob("*.rs"), *(ROOT / "src").rglob("*.cs")]:
         found.update(markers_in_text(source.read_text(encoding="utf-8")))
     return found
 

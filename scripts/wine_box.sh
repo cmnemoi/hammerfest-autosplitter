@@ -17,8 +17,8 @@ REPOSITORY="$(cd "$(dirname "$0")/.." && pwd)"
 
 ETWIN_URL="https://gitlab.com/eternaltwin/etwin-app/-/jobs/artifacts/v1.0.0/raw/etwin-windows-64bit.zip?job=release"
 ETWIN_SHA256=6b266c0d11a2f6222fdc6174468c5c22c19549cdb77d8ddfe519d2039b76afdf
-LIVESPLIT_URL="https://github.com/LiveSplit/LiveSplit/releases/download/1.8.37/LiveSplit_1.8.37.zip"
-LIVESPLIT_SHA256=14bc8ef8ded9ef4033fb2f0cb6a152386d393127da18a4de14f096c5347aa991
+# shellcheck source=scripts/livesplit_for_windows.sh
+source "$REPOSITORY/scripts/livesplit_for_windows.sh"
 
 in_box() {
     distrobox enter "$BOX" -- env WINEPREFIX="$ROOT/prefix" WINEDEBUG="${WINEDEBUG:--all}" "$@"

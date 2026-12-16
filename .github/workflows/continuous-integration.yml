@@ -30,6 +30,8 @@ jobs:
       # says which one failed.
       - run: mise run check
       - run: mise run test:unit
+      - run: mise run test:windows
+      - run: mise run pack:points
       - run: mise run test:slow
       # Coverage is measured here and not in the hook: it is a second,
       # instrumented build of everything, and a hook has to stay cheap.

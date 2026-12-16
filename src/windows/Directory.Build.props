@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Beside what cargo writes, and never among the sources. -->
+    <ArtifactsPath>$(MSBuildThisFileDirectory)../../target/windows</ArtifactsPath>
+  </PropertyGroup>
+</Project>

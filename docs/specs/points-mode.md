@@ -343,12 +343,38 @@ The mark is not a space: LiveSplit One cuts the spaces that open a text, when th
 text changes.
 
 Origin: user decision, 2026-12-16; read in `livesplit-core`, and seen in
-LiveSplit One 0.9.1 under Linux. LiveSplit for Windows was not tried.
+LiveSplit One 0.9.1 under Linux. It is for LiveSplit One only: LiveSplit for
+Windows has the component below.
 
 | | id | given | then |
 | --- | --- | --- | --- |
 | I | `points.shown::the-score-is-marked` | 1 200 points, or a score that is unknown | `Score` opens with a word joiner, U+2060, that nobody sees |
 | I | `points.shown::a-number-is-never-broken` | 1 234 567 points | the groups are held by no-break spaces, U+00A0 |
+
+### LiveSplit for Windows has a table of its own
+
+`{#points::windows-has-its-own-table}`
+
+The table of LiveSplit 1.8.37 shows times, and no variable. Version 1.8.34 had
+such a column, 1.8.35 took it back, and it waits in the repository of LiveSplit
+since 2026. But LiveSplit still copies the variables into each level it leaves.
+So a component of ours, `LiveSplit.HammerfestPoints.dll`, draws the table, the
+score and the end of the game. It decides nothing: it shows what the module
+says.
+
+Origin: read in the source of LiveSplit 1.8.37, and seen in that version under
+Wine 10.0 on 2026-12-16, with the points code of the module and a scripted game.
+The record was saved, and found again after a restart. No real Windows yet.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| O | `points.windows::a-level-left-keeps-its-points` | a level left with 1 500 points and `+500` | its row keeps them when the game goes on |
+| O | `points.windows::the-current-level-is-live` | the level being played | its row shows the points as they come |
+| Z | `points.windows::a-level-never-played-is-empty` | a level not reached yet, or skipped | nothing in its row |
+| B | `points.windows::the-current-level-stays-in-sight` | 95 levels, and 16 rows | the table follows the game, with the next level in sight, and stops at the last one |
+| I | `points.windows::the-gap-has-a-colour` | `+500`, `−1 300`, `0` or `-` | green, red, and no colour for the last two |
+| I | `points.windows::the-mark-of-the-score-is-dropped` | the score, opened by its word joiner | the number alone |
+| A | `points.windows::a-long-number-is-never-cut` | a text wider than its column | it shrinks, and loses no digit |
 
 ---
 
@@ -377,8 +403,7 @@ in the middle.
   second time, makes the record of that one level wrong: the record keeps the
   total of the last leaving only.
 
-- LiveSplit for Windows was not tested with a settings map: see
-  `{#points::what-is-kept-survives-a-restart}`.
+- The component for LiveSplit for Windows was only seen under Wine.
 - LiveSplit One offers to save when the run changed, and not when only the
   module did. A first game that dies on level 0 makes no split, so it may
   close without the question. To check with a real game.
