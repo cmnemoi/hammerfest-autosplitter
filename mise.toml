@@ -97,7 +97,8 @@ run = "uv run python scripts/spec_coverage.py"
 
 [tasks.mutants]
 description = "Changes the code one spot at a time, and says which changes no test sees"
-run = "cargo mutants --workspace"
+# The tests of `points` hold some rules of `core`: every test runs each time.
+run = "cargo mutants --workspace --test-workspace=true"
 
 [tasks.progress]
 description = "Where the lot in progress stands, rule by rule"
