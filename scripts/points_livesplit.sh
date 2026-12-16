@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Open a LiveSplit for Linux that is ready for a game played for points: the
-# module built here, its points mode on, and a column for each variable.
+# module built here, its points mode on, and a layout that shows points and no time.
 # Called by `mise run livesplit:points`.
 #
 # It keeps its configuration and its splits in a folder of its own, so the

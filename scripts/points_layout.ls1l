@@ -56,14 +56,6 @@
             "variable_name": "Gap"
           },
           {
-            "name": "Score",
-            "variable_name": "Score"
-          },
-          {
-            "name": "Best",
-            "variable_name": "Level best"
-          },
-          {
             "name": "Points",
             "variable_name": "Level points"
           }
@@ -99,15 +91,32 @@
       }
     },
     {
-      "Timer": {
-        "accuracy": "Hundredths",
-        "background": "Transparent",
-        "color_override": null,
-        "digits_format": "SingleDigitSeconds",
-        "height": 60,
-        "is_segment_timer": false,
-        "show_gradient": true,
-        "timing_method": null
+      "Text": {
+        "background": {
+          "Vertical": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.06
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.005
+            ]
+          ]
+        },
+        "display_two_rows": false,
+        "left_center_color": null,
+        "right_color": null,
+        "text": {
+          "Variable": [
+            "Score",
+            true
+          ]
+        }
       }
     }
   ],
