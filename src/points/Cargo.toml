@@ -1,0 +1,13 @@
+[package]
+name = "hammerfest-points"
+version = "1.4.0"
+edition = "2021"
+
+# The points mode, with no runtime and no memory access, like the core. A race
+# crosses it untouched: see docs/specs/points-mode.md.
+[dependencies]
+hammerfest-core = { path = "../core" }
+
+# The sources sit beside this file, like the core's.
+[lib]
+path = "lib.rs"

@@ -3,7 +3,7 @@
 What the module shows a player who plays for points, and what it keeps
 from one game to the next: a record, and the best of each level.
 
-**Status:** nothing is built yet. The order of the work and its state are in
+**Status:** in progress. The order of the work and its state are in
 [the plan](../plans/lot-01-points-mode.md).
 
 ---
@@ -84,7 +84,9 @@ Origin: measured, and `{#reader::refuses-rather-than-defaults}` in
 
 A setting turns the mode on. Off, a race sends the timer exactly the commands
 and the variables it sends today. A change of the setting takes effect at the
-next game.
+next game. A game found again after a moment without a reading, or after a
+pause, is not another game: the clock of a game only goes back with the next
+one.
 
 Origin: user decision, 2026-12-16. The moment of the change is a proposal.
 

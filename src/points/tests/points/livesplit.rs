@@ -1,0 +1,68 @@
+//! LiveSplit, as the orders drive it: a timer, its variables, its table.
+//!
+//! It holds the rules read in `TimerModel.cs` and in `livesplit-core`: a split
+//! copies every variable into the segment it closes, a skip and a reset clear
+//! them.
+
+use std::collections::BTreeMap;
+
+use hammerfest_core::{Command, TimerState};
+use hammerfest_points::{Order, Variable};
+
+type Variables = BTreeMap<&'static str, String>;
+
+pub struct LiveSplit {
+    segments: usize,
+    pub state: TimerState,
+    pub variables: Variables,
+    pub rows: Vec<Variables>,
+}
+
+impl LiveSplit {
+    pub fn with_segments(segments: usize) -> Self {
+        Self {
+            segments,
+            state: TimerState::NotRunning,
+            variables: Variables::new(),
+            rows: Vec::new(),
+        }
+    }
+
+    pub fn obey(&mut self, order: Order) {
+        match order {
+            Order::Show(Variable { name, text }) => {
+                self.variables.insert(name, text);
+            }
+            Order::Timer(command) => self.run(command),
+        }
+    }
+
+    fn run(&mut self, command: Command) {
+        match command {
+            Command::Reset => {
+                self.state = TimerState::NotRunning;
+                self.rows.clear();
+            }
+            Command::Start if self.state == TimerState::NotRunning => {
+                self.state = TimerState::Running;
+            }
+            Command::Split if self.state == TimerState::Running => {
+                self.close_the_segment(self.variables.clone());
+            }
+            // LiveSplit refuses to skip the last segment.
+            Command::SkipSplit
+                if self.state == TimerState::Running && self.rows.len() + 1 < self.segments =>
+            {
+                self.close_the_segment(Variables::new());
+            }
+            _ => {}
+        }
+    }
+
+    fn close_the_segment(&mut self, variables: Variables) {
+        self.rows.push(variables);
+        if self.rows.len() == self.segments {
+            self.state = TimerState::Ended;
+        }
+    }
+}

@@ -1,0 +1,8 @@
+//! The points mode, from what the game says down to what LiveSplit shows.
+//!
+//! Each test is one row of a matrix of `docs/specs/points-mode.md`.
+
+mod livesplit;
+mod player;
+
+mod mode;

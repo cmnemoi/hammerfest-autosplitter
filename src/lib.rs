@@ -4,11 +4,11 @@
 //! toward the runtime:
 //!
 //! 1. find the Flash plugin process and read the game state inside it;
-//! 2. hand that state to [`hammerfest_core::Policy`], which decides;
+//! 2. hand that state to [`hammerfest_points::Session`], which decides;
 //! 3. execute the answer, and publish the time and the variables.
 //!
-//! Everything that is decided lives in the `core` crate, with no memory access
-//! and no runtime, under tests. That is the only way to test those rules: the
+//! Everything that is decided lives in the `core` and `points` crates, with no
+//! memory access and no runtime, under tests. That is the only way to test those rules: the
 //! ASR runtime symbols exist only inside the WebAssembly sandbox.
 //!
 //! The memory measurements are in `docs/reverse-engineering.md`.
@@ -32,8 +32,11 @@ mod plugin;
 mod runtime;
 mod runtime_log;
 
+use alloc::vec::Vec;
+
 use asr::{future::next_tick, time::Duration, timer, Process};
-use hammerfest_core::{Command, Pacing, Policy, State, TimerState};
+use hammerfest_core::{Command, Pacing, State, TimerState};
+use hammerfest_points::{Mode, Order, Session, Turn};
 
 use hammerfest_process::ProcessMemory;
 use hammerfest_reader::avm1::{Memory, Word};
@@ -92,9 +95,9 @@ async fn main() {
     let mut ruffle = Ruffle::default();
     // Ticks left before the Firefox tabs are looked at again.
     let mut ticks_before_the_tabs = 0;
-    // The policy crosses processes: a plugin that disappears is part of the
+    // The session crosses processes: a plugin that disappears is part of the
     // story of a game.
-    let mut policy = Policy::new();
+    let mut session = Session::new();
 
     // What build is running, with the commit it was built from (`build.rs`).
     //
@@ -104,6 +107,7 @@ async fn main() {
     // thing we look for in a log someone sends us.
     let version = alloc::format!("Hammerfest autosplitter {}", env!("AUTOSPLITTER_VERSION"));
     asr::settings::gui::add_title("version", &version, 0);
+    offer_the_points_mode();
     asr::print_message(&alloc::format!(
         "{version} started (budget={}, diagnostics={})",
         cfg!(feature = "scan-budget"),
@@ -131,7 +135,7 @@ async fn main() {
                 pid,
                 Runtime::PepperFlash,
                 &mut pepper_flash,
-                &mut policy,
+                &mut session,
             )
             .await;
             asr::print_message("Hammerfest: the Flash plugin of EternalTwin closed");
@@ -143,16 +147,16 @@ async fn main() {
                 Word::Four => &mut flash_projector_32_bits,
             };
             projector.attach(module);
-            run(&process, pid, runtime, projector, &mut policy).await;
+            run(&process, pid, runtime, projector, &mut session).await;
             announce_closed(runtime, 1);
         } else if let Some((process, module, pid)) = plugin::attach_by_executable(plugin::RUFFLE) {
             announce_attached(Runtime::Ruffle);
             ruffle.attach(module);
-            run(&process, pid, Runtime::Ruffle, &mut ruffle, &mut policy).await;
+            run(&process, pid, Runtime::Ruffle, &mut ruffle, &mut session).await;
             asr::print_message("Hammerfest: Ruffle closed");
         } else if ticks_before_the_tabs > 0 {
             ticks_before_the_tabs -= 1;
-            apply(policy.tick(timer_state(), None));
+            execute(session.tick(timer_state(), None, chosen_mode).orders);
             next_tick().await;
         } else {
             // Firefox may be open for anything else: its tabs are looked at
@@ -166,14 +170,14 @@ async fn main() {
                     span: tab.span,
                 };
                 let mut player = Ruffle::in_browser(tab.build);
-                if run(&tab.process, tab.pid, runtime, &mut player, &mut policy).await
+                if run(&tab.process, tab.pid, runtime, &mut player, &mut session).await
                     == Ended::Closed
                 {
                     announce_closed(runtime, tabs.len());
                     break;
                 }
             }
-            apply(policy.tick(timer_state(), None));
+            execute(session.tick(timer_state(), None, chosen_mode).orders);
         }
     }
 }
@@ -225,7 +229,7 @@ async fn run<P: FlashPlayer>(
     pid: asr::ProcessId,
     runtime: Runtime,
     player: &mut P,
-    policy: &mut Policy,
+    session: &mut Session,
 ) -> Ended {
     // What one resolution learns and the next one reuses, within this
     // process only.
@@ -368,7 +372,7 @@ async fn run<P: FlashPlayer>(
             publish(state);
         }
 
-        let actions = policy.tick(timer_state(), read);
+        let Turn { actions, orders } = session.tick(timer_state(), read, chosen_mode);
         if actions.start {
             diagnostics::started(actions.real_time_ms.unwrap_or(-1), pid);
         }
@@ -390,9 +394,9 @@ async fn run<P: FlashPlayer>(
             _ => {}
         }
 
-        let drop_resolution = apply(actions);
+        execute(orders);
 
-        if drop_resolution {
+        if actions.drop_resolution {
             // Losing a game almost always announces the next one. The game
             // builds a new GameManager at every launch, so the anchor dies
             // with the game and we must scan again. Waiting on top of that
@@ -406,16 +410,44 @@ async fn run<P: FlashPlayer>(
     Ended::Closed
 }
 
-/// Executes what the policy decided. Returns `true` if the current resolution
-/// must be dropped.
-///
-/// The order is not decided here. It is a value, built in `core` and held by
-/// the spec of [timer commands](../docs/specs/timer-commands.md).
-fn apply(actions: hammerfest_core::Actions) -> bool {
-    for command in actions.commands().iter() {
-        send(command);
+/// The setting that turns the points mode on, in the splits file.
+const POINTS_MODE: &str = "points_mode";
+
+/// Puts the setting of the points mode on the screen of LiveSplit.
+fn offer_the_points_mode() {
+    asr::settings::gui::add_bool(POINTS_MODE, "Points mode", false);
+    asr::settings::gui::set_tooltip(
+        POINTS_MODE,
+        "For games played for points, and not for time. Shows the points of each level. \
+         Takes effect at the next game.",
+    );
+}
+
+/// What the player chose to play for.
+fn chosen_mode() -> Mode {
+    let is_on = asr::settings::Map::load()
+        .get(POINTS_MODE)
+        .and_then(|setting| setting.get_bool())
+        .unwrap_or_default();
+    if is_on {
+        Mode::Points
+    } else {
+        Mode::Race
     }
-    actions.drop_resolution
+}
+
+/// Executes what one tick decided.
+///
+/// The order is not decided here. It is a value, held by the specs of
+/// [timer commands](../docs/specs/timer-commands.md) and of the
+/// [points mode](../docs/specs/points-mode.md).
+fn execute(orders: Vec<Order>) {
+    for order in orders {
+        match order {
+            Order::Timer(command) => send(command),
+            Order::Show(variable) => timer::set_variable(variable.name, &variable.text),
+        }
+    }
 }
 
 /// Sends one command to LiveSplit.

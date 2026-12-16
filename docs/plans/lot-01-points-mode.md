@@ -14,7 +14,7 @@ over this page when the two differ.
 | rule | state |
 | --- | --- |
 | `points::the-score-is-read-or-unknown` | done |
-| `points::the-mode-is-a-choice` | todo |
+| `points::the-mode-is-a-choice` | done |
 | `points::a-level-holds-the-points-won-in-it` | todo |
 | `points::a-game-over-leaves-the-table` | todo |
 | `points::a-game-that-ends-can-be-the-record` | todo |
@@ -47,14 +47,17 @@ All taken by the user on 2026-12-16.
 In a crate of its own, `src/points`, with no runtime and no memory access. A
 race does not go through it, and a second module stays one thin shell away:
 
+- the session: one game after the other, each for a time or for points, and the
+  one entry of the module loop;
 - the points of the game in progress: the total, and what each level won;
 - the record: the totals of one game, by world and level, and its final total;
 - the best of each level;
 - the gap between the game in progress and the record.
 
 `Policy` keeps the timer and learns one thing: whether a game over resets it.
-`Command` gains the variables, so that their order against a split is a value a
-test reads. The reader gains one field. `src/lib.rs` only carries the settings
+It keeps its commands. The session puts the variables around them in one list
+of orders, so that their order against a split is a value a test reads. The
+reader gains one field. `src/lib.rs` only carries the settings
 map in and out.
 
 ## Tests
@@ -127,6 +130,13 @@ proven on the synthetic heaps only, until a live game is read.
 | I | `points.mode::off-changes-nothing` | the mode off, a whole game, deaths and elevator included | the commands and the variables are the ones of the module before this page |
 | E | `points.mode::switched-in-the-middle` | the mode turned on at level 12 | nothing changes before the next game |
 | A | `points.mode::off-keeps-the-record` | a record in the file, the mode off, a game with a higher total | the record in the file does not change |
+
+The last row needs a record: its test comes with
+`points::what-is-kept-survives-a-restart`.
+
+Mutation: 5 survivors on the first pass, all about telling one game from the
+next (a pause, a game that starts unseen, a quick death) or about 6 digits.
+Five tests more, and none survives.
 
 ### `points::a-level-holds-the-points-won-in-it`: a level holds the points won in it
 

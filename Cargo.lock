@@ -103,6 +103,7 @@ dependencies = [
  "asr",
  "dlmalloc",
  "hammerfest-core",
+ "hammerfest-points",
  "hammerfest-process",
  "hammerfest-reader",
 ]
@@ -110,6 +111,13 @@ dependencies = [
 [[package]]
 name = "hammerfest-core"
 version = "1.4.0"
+
+[[package]]
+name = "hammerfest-points"
+version = "1.4.0"
+dependencies = [
+ "hammerfest-core",
+]
 
 [[package]]
 name = "hammerfest-process"
