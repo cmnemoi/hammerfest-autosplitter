@@ -296,12 +296,12 @@ existed. The code no longer makes the difference, and none survives.
 
 | | id | given | then |
 | --- | --- | --- | --- |
-| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Over` |
-| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Over, first record` |
-| O | `points.told::in-progress` | a game that goes on | `In progress` |
-| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Over, new record: +250`, `Over, record equalled` or `Over, record missed: −600` |
+| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Partie terminée` |
+| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Partie terminée : premier record` |
+| O | `points.told::in-progress` | a game that goes on | `Partie en cours` |
+| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Partie terminée : nouveau record, +250`, `Partie terminée : record égalé` or `Partie terminée : record manqué, −600` |
 | I | `points.told::the-elevator` | the elevator | said at once, and not at the game over that follows |
-| E | `points.told::no-score` | a game whose score was never read | `Over` |
+| E | `points.told::no-score` | a game whose score was never read | `Partie terminée` |
 
 Mutation, for this rule and the new gap: 39 mutants, 1 survivor. It is
 equivalent: a gap of zero has its own text, so `> 0` and `>= 0` are the same.

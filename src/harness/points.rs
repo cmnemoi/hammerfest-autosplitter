@@ -346,7 +346,7 @@ fn main() {
     second.enters("xml_adventure", 14);
     second.dies();
     assert_eq!(second.rows(), 5);
-    assert_eq!(second.shown("Game"), "Over, new record: +1 250");
+    assert_eq!(second.shown("Game"), "Partie terminée : nouveau record, +1 250");
     assert_eq!(second.row(0), "1 250 | 1 000 | 1 250 | +250");
     assert_eq!(second.row(1), "4 000 | 4 500 | 5 250 | −500");
     assert_eq!(second.row(2), " |  |  | ");

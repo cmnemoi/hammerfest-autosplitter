@@ -260,23 +260,23 @@ fn says_the_game_is_in_progress() {
     a_player_for_points()
         .starts_a_game()
         .has(500)
-        .then_sees("Game", "In progress");
+        .then_sees("Game", "Partie en cours");
 }
 
 /// @spec points.told::against-the-record
 #[test]
 fn says_the_game_is_over_and_how_it_compares() {
     for (total, text) in [
-        (1_250, "Over, new record: +250"),
-        (1_000, "Over, record equalled"),
-        (400, "Over, record missed: −600"),
+        (1_250, "Partie terminée : nouveau record, +250"),
+        (1_000, "Partie terminée : record égalé"),
+        (400, "Partie terminée : record manqué, −600"),
     ] {
         a_player_for_points()
             .starts_a_game()
             .has(1_000)
             .dies_for_good()
             .starts_a_game()
-            .then_sees("Game", "In progress")
+            .then_sees("Game", "Partie en cours")
             .has(total)
             .dies_for_good()
             .then_sees("Game", text);
@@ -290,7 +290,7 @@ fn says_the_first_record_is_one() {
         .starts_a_game()
         .has(1_000)
         .dies_for_good()
-        .then_sees("Game", "Over, first record");
+        .then_sees("Game", "Partie terminée : premier record");
 }
 
 /// @spec points.told::no-point-and-no-record
@@ -299,7 +299,7 @@ fn says_only_that_a_game_without_a_point_is_over() {
     a_player_for_points()
         .starts_a_game()
         .dies_for_good()
-        .then_sees("Game", "Over");
+        .then_sees("Game", "Partie terminée");
 }
 
 /// @spec points.told::no-score
@@ -309,7 +309,7 @@ fn says_only_that_a_game_without_a_score_is_over() {
         .waits_in_the_menus()
         .joins_a_game_without_a_score()
         .dies_for_good()
-        .then_sees("Game", "Over");
+        .then_sees("Game", "Partie terminée");
 }
 
 /// @spec points.told::the-elevator
@@ -319,5 +319,5 @@ fn says_the_game_is_over_at_the_elevator() {
         .starts_a_game()
         .has(1_000)
         .takes_the_elevator()
-        .then_sees("Game", "Over, first record");
+        .then_sees("Game", "Partie terminée : premier record");
 }

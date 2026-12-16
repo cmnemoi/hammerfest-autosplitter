@@ -29,7 +29,7 @@ Start **one** game, in **one** player: when several run, the autosplitter reads
 EternalTwin first, then the Flash projector, then Ruffle, then Firefox, and
 says so in its log. The Windows Flash projector was checked under Wine only.
 
-To play for points and not for time, turn on **Points mode** in the settings of
+To play for points and not for time, turn on **Mode points** in the settings of
 the autosplitter: see [Play for points](docs/how-to/play-for-points.md).
 On Linux, see [Run it on Linux](docs/how-to/run-on-linux.md).
 

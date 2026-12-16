@@ -43,19 +43,21 @@ impl Variable {
         }
     }
 
+    /// In French, as most of the players are: LiveSplit tells no module the
+    /// language of its user.
     pub fn game(progress: Progress) -> Self {
         Self {
             name: "Game",
             text: match progress {
-                Progress::Playing => "In progress".to_string(),
-                Progress::Over => "Over".to_string(),
-                Progress::OverWithAFirstRecord => "Over, first record".to_string(),
-                Progress::OverAgainstARecord(0) => "Over, record equalled".to_string(),
+                Progress::Playing => "Partie en cours".to_string(),
+                Progress::Over => "Partie terminée".to_string(),
+                Progress::OverWithAFirstRecord => "Partie terminée : premier record".to_string(),
+                Progress::OverAgainstARecord(0) => "Partie terminée : record égalé".to_string(),
                 Progress::OverAgainstARecord(ahead) if ahead > 0 => {
-                    format!("Over, new record: {}", signed(ahead))
+                    format!("Partie terminée : nouveau record, {}", signed(ahead))
                 }
                 Progress::OverAgainstARecord(behind) => {
-                    format!("Over, record missed: {}", signed(behind))
+                    format!("Partie terminée : record manqué, {}", signed(behind))
                 }
             },
         }

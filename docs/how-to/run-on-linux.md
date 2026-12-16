@@ -41,7 +41,7 @@ Right-click the window. Everything is in that menu:
 | --- | --- |
 | to open your splits | **Splits → Open...** |
 | to load the autosplitter, a `.wasm` file | **Open Auto-splitter...** |
-| to tick **Points mode** | **Edit Auto-splitter Settings...** |
+| to tick **Mode points** | **Edit Auto-splitter Settings...** |
 | to add a column | **Layout → Edit...** |
 | to race on the clock of the game | **Compare Against → Game Time** |
 

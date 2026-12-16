@@ -415,11 +415,11 @@ const POINTS_MODE: &str = "points_mode";
 
 /// Puts the setting of the points mode on the screen of LiveSplit.
 fn offer_the_points_mode() {
-    asr::settings::gui::add_bool(POINTS_MODE, "Points mode", false);
+    asr::settings::gui::add_bool(POINTS_MODE, "Mode points", false);
     asr::settings::gui::set_tooltip(
         POINTS_MODE,
-        "For games played for points, and not for time. Shows the points of each level. \
-         Takes effect at the next game.",
+        "Pour jouer aux points et non au temps. Affiche les points de chaque niveau. \
+         Prend effet à la prochaine partie.",
     );
 }
 

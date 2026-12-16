@@ -13,7 +13,7 @@ On Linux, one command does all of this: see [Run it on Linux](run-on-linux.md).
 
 1. Make a splits file of its own for your games for points: the record lives in
    it. Do not mix two game modes, or two community games, in one file.
-2. Open the settings of the autosplitter, and tick **Points mode**.
+2. Open the settings of the autosplitter, and tick **Mode points**.
 3. Start a game. A change of the setting waits for the next game.
 
 ## Show the points

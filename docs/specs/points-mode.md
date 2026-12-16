@@ -323,12 +323,12 @@ game took it for a game that was still running.
 
 | | id | given | then |
 | --- | --- | --- | --- |
-| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Over` |
-| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Over, first record` |
-| O | `points.told::in-progress` | a game that goes on | `In progress` |
-| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Over, new record: +250`, `Over, record equalled` or `Over, record missed: −600` |
+| Z | `points.told::no-point-and-no-record` | no record, a game over at 0 | `Partie terminée` |
+| Z | `points.told::the-first-record` | no record, a game over at 1 000 | `Partie terminée : premier record` |
+| O | `points.told::in-progress` | a game that goes on | `Partie en cours` |
+| O | `points.told::against-the-record` | a record at 1 000, then a game over at 1 250, at 1 000 or at 400 | `Partie terminée : nouveau record, +250`, `Partie terminée : record égalé` or `Partie terminée : record manqué, −600` |
 | I | `points.told::the-elevator` | the elevator | said at once, and not at the game over that follows |
-| E | `points.told::no-score` | a game whose score was never read | `Over` |
+| E | `points.told::no-score` | a game whose score was never read | `Partie terminée` |
 
 ---
 
@@ -337,6 +337,11 @@ game took it for a game that was still running.
 **Which game is played.** Nothing stops a player from mixing two game modes, or
 the official game and a community one, in one splits file. They keep one file
 for each, as they do for times.
+
+**Other languages.** The texts are in French, as most of the players are:
+user decision, 2026-12-16. LiveSplit does not tell a module the language of its
+user. If another one is needed, a setting can choose it. The names of the
+variables stay in English: the layouts of the players refer to them.
 
 **Two players.** The score of the second is ignored.
 
