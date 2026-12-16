@@ -99,6 +99,7 @@ memory, talks to no runtime, and knows nothing about Flash.
 ```text
 src/           the infrastructure. It decides nothing.
 src/core/      the decisions. No dependency, no memory, no runtime.
+src/points/    the points mode, on top of the decisions. No runtime either.
 ```
 
 Every Rust file lives under `src/`. `src/core/` is its own crate, and its
@@ -139,6 +140,7 @@ simply the old ones. Three separate checks guard against that.
 | `src/core/atom.rs` | decoding one AVM1 value |
 | `src/core/pacing.rs` | when the loop may scan the whole heap again |
 | `src/core/command.rs` | what one tick sends the timer, in order |
+| `src/points/` | the points mode: what it shows, and what it keeps. A crate with no `asr` |
 | `src/lib.rs` | the main loop, and talking to LiveSplit |
 | `src/plugin.rs` | finding the plugin process, and the ranges of its heap |
 | `src/runtime_log.rs` | what the search says, written to the LiveSplit log |
@@ -156,6 +158,7 @@ simply the old ones. Three separate checks guard against that.
 | `src/reader/tests/reader/scenarios.rs` | the reader's scenarios, written once and run on every player |
 | `src/reader/tests/reader/pepper_flash_heap.rs` | the Pepper Flash driver: a heap written byte by byte |
 | `src/reader/tests/reader/replay.rs` | a real capture, replayed. The only test served Flash bytes. |
+| `src/reader/examples/fake-player/` | a process that looks like Ruffle, for `mise run e2e:points` |
 | `src/reader/tests/reader/read_cost.rs` | what the reader costs, held to a baseline |
 | `scripts/` | reading and capturing memory, in Python |
 
@@ -166,6 +169,7 @@ simply the old ones. Three separate checks guard against that.
 | you want | read |
 | --- | --- |
 | to install and use it | [README](../README.md) |
+| to play for points, and not for time | [Play for points](how-to/play-for-points.md) |
 | to run it on macOS | [Run it on macOS](how-to/run-on-macos.md) |
 | to test the Windows programs on Linux | [Run the Windows programs on Linux](how-to/run-windows-programs-on-linux.md) |
 | where the test net stands, and what is next | [TODO](../TODO.md) |

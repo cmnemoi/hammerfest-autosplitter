@@ -40,6 +40,12 @@ same loop, so they see the same game at the same moment:
 mise run e2e -- 120 before.wasm target/wasm32-unknown-unknown/release/hammerfest_autosplitter.wasm
 ```
 
+The points mode has a check of its own, under Linux. It needs no game:
+
+```sh
+mise run e2e:points
+```
+
 Then, with the game and LiveSplit open:
 
 1. start a game, and watch the timer start when level 0 appears;

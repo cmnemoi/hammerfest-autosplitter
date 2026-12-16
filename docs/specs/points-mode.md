@@ -3,8 +3,8 @@
 What the module shows a player who plays for points, and what it keeps
 from one game to the next: a record, and the best of each level.
 
-**Status:** in progress. The order of the work and its state are in
-[the plan](../plans/lot-01-points-mode.md).
+**Status:** built, and not yet checked with a real game. What is left to check
+is in [the plan](../plans/lot-01-points-mode.md).
 
 ---
 
@@ -303,6 +303,9 @@ for each, as they do for times.
 in the middle.
 
 ## Risks accepted until they are measured
+
+- If the module loses the game while the player crosses a level, the points won
+  out of its sight go to the level entered, and can make it a false best.
 
 - LiveSplit for Windows was not tested with a settings map: see
   `{#points::what-is-kept-survives-a-restart}`.

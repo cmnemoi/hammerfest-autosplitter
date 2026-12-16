@@ -31,6 +31,12 @@ nothing about what LiveSplit does.
 
 The rest is the five-minute check before a session.
 
+`mise run e2e:points` crosses the boundary for the points mode, by hand and
+under Linux. It loads the real `.wasm` in the real runtime, in front of a
+process that looks like Ruffle and holds a heap written by the reader's tests.
+It proves the setting, the order of the variables and what the splits file
+keeps. It says nothing of the real game.
+
 ## Finding the process stays outside
 
 Listing the EternalTwin processes, attaching to each one and asking for its

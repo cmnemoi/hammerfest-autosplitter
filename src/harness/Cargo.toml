@@ -22,3 +22,7 @@ time = "0.3"
 [[bin]]
 name = "hammerfest-harness"
 path = "main.rs"
+
+[[bin]]
+name = "points-check"
+path = "points.rs"

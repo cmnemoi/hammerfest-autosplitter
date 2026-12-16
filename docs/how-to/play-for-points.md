@@ -1,0 +1,47 @@
+# Play for points
+
+For a player who wants the most points, and not the best time. LiveSplit then
+shows, for each level, the points won there and the gap to your best game.
+
+The exact rules are in [the points mode spec](../specs/points-mode.md).
+
+---
+
+## Turn it on
+
+1. Make a splits file of its own for your games for points: the record lives in
+   it. Do not mix two game modes, or two community games, in one file.
+2. Open the settings of the autosplitter, and tick **Points mode**.
+3. Start a game. A change of the setting waits for the next game.
+
+## Show the points
+
+The autosplitter publishes four variables:
+
+| variable | what it shows |
+| --- | --- |
+| `Level points` | the points won in the level |
+| `Level best` | the most points you ever won in that level |
+| `Score` | the score of the game |
+| `Gap` | the score on leaving the level, against your record at the same level |
+
+In the layout of LiveSplit, open the settings of the **Splits**, add a column,
+and choose **Custom Variable** as its type. Its name is the name of the
+variable, spelled as above. Add one column for each. A **Text** component can
+show one variable alone, such as `Score`.
+
+A `-` says there is nothing to show: no record yet, a level the record jumped
+over, or a game the autosplitter found after its start.
+
+## What is kept
+
+| how the game ends | the best of each level | the record |
+| --- | --- | --- |
+| the elevator | kept | kept, if the score is at least as high |
+| a game over | kept | kept, if the score is at least as high |
+| you leave the game | kept | not judged |
+
+**Save your splits before you close LiveSplit.** The record and the bests are
+written with them, as your times are. Without it, they are lost.
+
+After a game over, the table stays on the screen. The next game empties it.

@@ -68,19 +68,19 @@ Every row of the matrices below is one test, traced by its id.
 | --- | --- | --- |
 | in memory | a series of states through the two crates, down to the list of commands | all but the first |
 | synthetic heap | the bytes of the four players, through the reader and the core | the first, and one whole game |
-| real runtime | `mise run e2e`, the real `.wasm` against a live game | by hand, before the delivery |
+| real runtime | `mise run e2e:points`, the real `.wasm` in front of a process that looks like Ruffle | one long scenario, by hand |
 
-`mise run e2e` learns to print the points. A spike will say whether it can run
-alone, against a program that takes the name of a player and holds a memory
-our tests wrote. Until then it needs a live game.
+The real runtime is also reached without a game: `mise run e2e:points` starts
+a process that looks like Ruffle and holds a heap written by the reader's
+tests. It plays three games for points and one race, opens LiveSplit again in
+between, and reads the table and the splits file.
 
 The second driver stops at the runtime of LiveSplit, which
 [no test crosses](../internals/what-the-net-does-not-hold.md).
 
 `points.level::the-sum-is-the-total` is a property, over random games.
 
-`cargo-mutants` runs after each rule. It is not installed yet: it joins
-`mise.toml` with the first rule.
+`cargo-mutants` runs after each rule.
 
 ## Commits
 
@@ -89,9 +89,18 @@ commit leaves the module fit to ship: the mode stays off by default.
 
 ## Delivery
 
-With the player, on EternalTwin for Linux: one game that ends by a game over,
-one better game, one game left in the middle, the splits saved, LiveSplit closed and opened again. Then the
-table is read together against the score on the screen.
+Every rule is built. No real game was played: the lot is done once the player
+has checked this, on EternalTwin for Linux.
+
+- [ ] `Score` follows the score of the game, above zero too
+- [ ] the rows of the levels add up to it, through a dimension and an umbrella
+- [ ] after a game over, the table stays, and the next game empties it
+- [ ] a better game shows its gaps, and becomes the record
+- [ ] a game left in the middle makes no record, and keeps its bests
+- [ ] the splits saved, LiveSplit closed and opened again: all is still there
+- [ ] LiveSplit offers to save after a first game that dies on level 0
+- [ ] the same, on LiveSplit for Windows
+- [ ] the mode off: a race is as it was
 
 ---
 
@@ -248,7 +257,7 @@ saved. One test more, and none survives.
 | A | `points.store::another-splits-file` | the player opens another splits file | the record is the one of that file |
 
 `points.store::the-other-settings-stay` is held by `save`, in `src/lib.rs`, which no
-test of this crate reaches: it is for the check in the real runtime.
+test of this crate reaches. `mise run e2e:points` checks it.
 
 Mutation: 2 survivors, about a version older than the first, which never
 existed. The code no longer makes the difference, and none survives.

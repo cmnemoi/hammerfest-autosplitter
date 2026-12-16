@@ -136,7 +136,16 @@ description = "Run the module in LiveSplit's runtime against the game running he
 # On demand only, never in the CI: it needs a game, and it builds wasmtime.
 # The duration of the run, in seconds, can follow: `mise run e2e -- 120`.
 depends = ["build"]
-run = "cargo run --release --manifest-path src/harness/Cargo.toml --target-dir target/harness --"
+run = "cargo run --release --manifest-path src/harness/Cargo.toml --target-dir target/harness --bin hammerfest-harness --"
+
+[tasks."e2e:points"]
+description = "Play for points in front of the module, in LiveSplit's runtime, with a process that looks like Ruffle (Linux)"
+# It needs no game. Not in the CI: it builds wasmtime, as `e2e` does.
+depends = ["build"]
+run = [
+    "cargo build -p hammerfest-reader --example fake-player",
+    "cargo run --release --manifest-path src/harness/Cargo.toml --target-dir target/harness --bin points-check",
+]
 
 [tasks.ruffle-state]
 description = "Show the level and the clock of a game running in Ruffle, on Linux, or in Ruffle for Windows under Wine"
