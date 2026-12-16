@@ -20,7 +20,7 @@ over this page when the two differ.
 | `points::a-game-that-ends-can-be-the-record` | done |
 | `points::the-record-is-the-highest-total` | done |
 | `points::the-best-of-each-level-is-kept` | done |
-| `points::what-is-kept-survives-a-restart` | todo |
+| `points::what-is-kept-survives-a-restart` | done |
 | `points::the-gap-is-at-the-same-level` | todo |
 
 `mise run progress` prints that table.
@@ -244,8 +244,14 @@ saved. One test more, and none survives.
 | B | `points.store::big-and-negative-totals` | 300 000 000 and −250 | the same totals |
 | I | `points.store::the-other-settings-stay` | the player changed a setting since the last write | the setting, the record and the bests are all kept |
 | E | `points.store::damaged` | a text in the place of a number, a level with no total, a list cut short | the damaged part is ignored, the other is kept, and the module goes on |
-| E | `points.store::a-later-format` | a record written by a later version of the module | it is not read, and not overwritten |
+| E | `points.store::a-later-format` | a record, or bests, in the format of another version of the module | they are not read, and not overwritten |
 | A | `points.store::another-splits-file` | the player opens another splits file | the record is the one of that file |
+
+`points.store::the-other-settings-stay` is held by `save`, in `src/lib.rs`, which no
+test of this crate reaches: it is for the check in the real runtime.
+
+Mutation: 2 survivors, about a version older than the first, which never
+existed. The code no longer makes the difference, and none survives.
 
 ### `points::the-gap-is-at-the-same-level`: the gap is against the record, at the same level
 

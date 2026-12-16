@@ -11,3 +11,4 @@ mod ends;
 mod levels;
 mod mode;
 mod record;
+mod storage;

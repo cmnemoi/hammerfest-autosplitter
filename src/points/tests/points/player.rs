@@ -82,6 +82,19 @@ impl Player {
         self
     }
 
+    pub fn kept(&self) -> &Kept {
+        self.session.kept()
+    }
+
+    /// LiveSplit is closed, its splits saved, then opened again.
+    pub fn opens_livesplit_again(mut self) -> Self {
+        let splits_file = self.livesplit.splits_file.clone();
+        self.session = Session::new(Kept::read(&splits_file));
+        self.livesplit = LiveSplit::with_segments(SEGMENTS);
+        self.livesplit.splits_file = splits_file;
+        self
+    }
+
     /// A splits file of another length.
     pub fn with_segments(mut self, segments: usize) -> Self {
         self.livesplit = LiveSplit::with_segments(segments);

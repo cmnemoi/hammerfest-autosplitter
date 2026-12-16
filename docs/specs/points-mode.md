@@ -242,6 +242,10 @@ The record and the bests live in the settings map of the module, so in the split
 follow the rule of a time: kept when the splits are saved, lost when they are
 not. Each splits file has its own.
 
+They are two texts, one for the record and one for the bests. Each names the
+version of its format, and ends by a word of its own, so that a text cut short
+is seen as such.
+
 Origin: measured on 2026-12-16, under Linux.
 
 | | id | given | then |
@@ -252,7 +256,7 @@ Origin: measured on 2026-12-16, under Linux.
 | B | `points.store::big-and-negative-totals` | 300 000 000 and −250 | the same totals |
 | I | `points.store::the-other-settings-stay` | the player changed a setting since the last write | the setting, the record and the bests are all kept |
 | E | `points.store::damaged` | a text in the place of a number, a level with no total, a list cut short | the damaged part is ignored, the other is kept, and the module goes on |
-| E | `points.store::a-later-format` | a record written by a later version of the module | it is not read, and not overwritten |
+| E | `points.store::a-later-format` | a record, or bests, in the format of another version of the module | they are not read, and not overwritten |
 | A | `points.store::another-splits-file` | the player opens another splits file | the record is the one of that file |
 
 ### The gap is against the record, at the same level

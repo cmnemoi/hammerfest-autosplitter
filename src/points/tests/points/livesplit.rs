@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use hammerfest_core::{Command, TimerState};
-use hammerfest_points::{Order, Variable};
+use hammerfest_points::{Order, Stored, Variable};
 
 pub type Variables = BTreeMap<&'static str, String>;
 
@@ -19,6 +19,7 @@ pub struct LiveSplit {
     /// Everything it was asked, in order.
     pub orders: Vec<Order>,
     pub saves: usize,
+    pub splits_file: Stored,
 }
 
 impl LiveSplit {
@@ -30,6 +31,7 @@ impl LiveSplit {
             rows: Vec::new(),
             orders: Vec::new(),
             saves: 0,
+            splits_file: Stored::default(),
         }
     }
 
@@ -40,7 +42,13 @@ impl LiveSplit {
                 self.variables.insert(name, text);
             }
             Order::Timer(command) => self.run(command),
-            Order::Save => self.saves += 1,
+            Order::Save(texts) => {
+                self.saves += 1;
+                self.splits_file = Stored {
+                    record: texts.record.or(self.splits_file.record.take()),
+                    bests: texts.bests.or(self.splits_file.bests.take()),
+                };
+            }
         }
     }
 

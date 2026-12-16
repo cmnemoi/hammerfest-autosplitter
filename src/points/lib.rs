@@ -13,8 +13,10 @@ mod display;
 mod game;
 mod kept;
 mod session;
+mod storage;
 
 pub use by_level::PointsByLevel;
 pub use display::Variable;
 pub use kept::{Kept, Record};
 pub use session::{Mode, Order, Session, Turn};
+pub use storage::{OtherFormat, Stored};

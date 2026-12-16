@@ -36,7 +36,7 @@ use alloc::vec::Vec;
 
 use asr::{future::next_tick, time::Duration, timer, Process};
 use hammerfest_core::{Command, Pacing, State, TimerState};
-use hammerfest_points::{Kept, Mode, Order, Session, Turn};
+use hammerfest_points::{Kept, Mode, Order, Session, Stored, Turn};
 
 use hammerfest_process::ProcessMemory;
 use hammerfest_reader::avm1::{Memory, Word};
@@ -97,7 +97,7 @@ async fn main() {
     let mut ticks_before_the_tabs = 0;
     // The session crosses processes: a plugin that disappears is part of the
     // story of a game.
-    let mut session = Session::new(Kept::default());
+    let mut session = Session::new(load_what_is_kept());
 
     // What build is running, with the commit it was built from (`build.rs`).
     //
@@ -436,6 +436,36 @@ fn chosen_mode() -> Mode {
     }
 }
 
+/// Where the record and the bests live, beside the setting above.
+const RECORD: &str = "points_record";
+const BESTS: &str = "points_bests";
+
+fn load_what_is_kept() -> Kept {
+    let settings = asr::settings::Map::load();
+    let text = |key| settings.get(key)?.get_string();
+    Kept::read(&Stored {
+        record: text(RECORD),
+        bests: text(BESTS),
+    })
+}
+
+/// Writes the texts beside the settings the player may have changed since.
+/// LiveSplit writes them in the splits file when the player saves it.
+fn save(stored: &Stored) {
+    loop {
+        let current = asr::settings::Map::load();
+        let updated = current.clone();
+        for (key, text) in [(RECORD, &stored.record), (BESTS, &stored.bests)] {
+            if let Some(text) = text {
+                updated.insert(key, text.as_str());
+            }
+        }
+        if updated.store_if_unchanged(&current) {
+            return;
+        }
+    }
+}
+
 /// Executes what one tick decided.
 ///
 /// The order is not decided here. It is a value, held by the specs of
@@ -445,8 +475,7 @@ fn execute(orders: Vec<Order>) {
     for order in orders {
         match order {
             Order::Timer(command) => send(command),
-            // Nothing writes it yet.
-            Order::Save => {}
+            Order::Save(stored) => save(&stored),
             Order::Show(variable) => timer::set_variable(variable.name, &variable.text),
         }
     }

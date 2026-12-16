@@ -3,6 +3,7 @@
 use hammerfest_core::Level;
 
 use crate::by_level::PointsByLevel;
+use crate::storage::OtherFormat;
 
 /// One whole game: the best, when it is kept.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -22,6 +23,8 @@ pub struct Kept {
     pub record: Option<Record>,
     /// The most points ever won in each level, in any game.
     pub bests: PointsByLevel,
+    /// What the file holds and this version cannot read.
+    pub other_format: OtherFormat,
 }
 
 impl Kept {

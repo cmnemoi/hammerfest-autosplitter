@@ -7,6 +7,7 @@ use hammerfest_core::{Actions, Command, GameEnd, GameEvent, Policy, State, Timer
 use crate::display::Variable;
 use crate::game::PointsGame;
 use crate::kept::Kept;
+use crate::storage::Stored;
 
 /// What the player plays for. A setting says it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -20,8 +21,8 @@ pub enum Mode {
 pub enum Order {
     Timer(Command),
     Show(Variable),
-    /// Write what [`Session::kept`] holds in the splits file.
-    Save,
+    /// Write these texts in the splits file.
+    Save(Stored),
 }
 
 /// What one tick decided.
@@ -124,7 +125,7 @@ fn play_for_points(
     }
 
     if is_to_save {
-        orders.push(Order::Save);
+        orders.push(Order::Save(kept.written()));
     }
     orders
 }
