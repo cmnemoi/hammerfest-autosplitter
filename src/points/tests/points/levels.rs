@@ -329,7 +329,7 @@ fn somewhere_after(here: Level, last_adventure_level: i64, random: &mut Random) 
 }
 
 fn points_in(text: &str) -> i64 {
-    text.replace(' ', "")
+    text.replace('\u{a0}', "")
         .replace('−', "-")
         .parse()
         .expect("points")

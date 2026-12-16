@@ -273,7 +273,7 @@ impl Session {
     }
 
     fn shown(&self, name: &str) -> String {
-        self.table.lock().unwrap().variables[name].clone()
+        as_read(&self.table.lock().unwrap().variables[name])
     }
 
     fn rows(&self) -> usize {
@@ -281,9 +281,16 @@ impl Session {
     }
 }
 
+/// A text as the player reads it: the spaces that hold a number together look
+/// like others, and the mark that opens the score is not seen.
+fn as_read(text: &str) -> String {
+    text.replace('\u{a0}', " ").replace('\u{2060}', "")
+}
+
 fn in_columns(variables: &Variables) -> String {
     ["Level points", "Level best", "Score", "Gap"]
         .map(|name| variables.get(name).map_or("", String::as_str))
+        .map(as_read)
         .join(" | ")
 }
 

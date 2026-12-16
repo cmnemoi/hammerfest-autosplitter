@@ -34,9 +34,14 @@ variable, spelled as above. `Level points` and `Gap` are enough for most
 players. A **Text** component can show `Score` alone, in the place of the timer:
 the time says nothing here.
 
-LiveSplit does not colour these texts as it does a time. A `+` is ahead of the
-record, a `−` is behind. On entering a level, the gap starts below zero: it is
-what your record won there, and it rises with your points.
+On entering a level, the gap starts below zero: it is what your record won there,
+and it rises with your points. A `+` is ahead of the record, a `−` is behind.
+
+To see them in green and red, and the score as large as a timer, install the font
+[`scripts/points_font.ttf`](../../scripts/points_font.ttf), and choose
+**Hammerfest Points** as the **Custom Times Font** of the layout. On Linux,
+`mise run livesplit:points` does it. It was tried in LiveSplit One under Linux
+only.
 
 A `-` says there is nothing to show: no record yet, a level the record jumped
 over, or a game the autosplitter found after its start.

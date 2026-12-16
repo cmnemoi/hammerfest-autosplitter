@@ -330,6 +330,26 @@ game took it for a game that was still running.
 | I | `points.told::the-elevator` | the elevator | said at once, and not at the game over that follows |
 | E | `points.told::no-score` | a game whose score was never read | `Partie terminée` |
 
+### The layout colours the gap, and enlarges the score
+
+`{#points::the-layout-colours-and-enlarges}`
+
+LiveSplit colours a time, and not the text of a module. It does draw a font that
+has colours. So the layout for points uses a font of its own, which reads the
+text: green after a `+`, red after a `−`, and as large as the timer after the
+mark that opens the score. Without that font, the same text is plain.
+
+The mark is not a space: LiveSplit One cuts the spaces that open a text, when the
+text changes.
+
+Origin: user decision, 2026-12-16; read in `livesplit-core`, and seen in
+LiveSplit One 0.9.1 under Linux. LiveSplit for Windows was not tried.
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| I | `points.shown::the-score-is-marked` | 1 200 points, or a score that is unknown | `Score` opens with a word joiner, U+2060, that nobody sees |
+| I | `points.shown::a-number-is-never-broken` | 1 234 567 points | the groups are held by no-break spaces, U+00A0 |
+
 ---
 
 ## Out of scope
@@ -344,9 +364,6 @@ user. If another one is needed, a setting can choose it. The names of the
 variables stay in English: the layouts of the players refer to them.
 
 **Two players.** The score of the second is ignored.
-
-**Colours.** LiveSplit colours a time, and not a variable. The sign says it.
-A coloured emoji does not help: LiveSplit One 0.9.1 draws nothing in its place.
 
 **A LiveSplit closed in the middle of a game.** That game is a game left
 in the middle.

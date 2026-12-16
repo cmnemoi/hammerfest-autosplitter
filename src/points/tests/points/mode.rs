@@ -35,6 +35,29 @@ fn groups_the_digits_by_three() {
     }
 }
 
+/// The font of the layout reads a number to the end only when no space can
+/// break it.
+///
+/// @spec points.shown::a-number-is-never-broken
+#[test]
+fn keeps_the_digits_of_a_number_together() {
+    a_player_for_points()
+        .starts_a_game()
+        .has(1_234_567)
+        .then_is_sent("Level points", "1\u{a0}234\u{a0}567");
+}
+
+/// @spec points.shown::the-score-is-marked
+#[test]
+fn marks_the_score_for_the_font_to_show_it_large() {
+    a_player_for_points()
+        .waits_in_the_menus()
+        .joins_a_game_without_a_score()
+        .then_is_sent("Score", "\u{2060}-")
+        .has(1_200)
+        .then_is_sent("Score", "\u{2060}1\u{a0}200");
+}
+
 #[test]
 fn shows_a_dash_while_no_score_was_read() {
     a_player_for_points()

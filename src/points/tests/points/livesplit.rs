@@ -11,6 +11,12 @@ use hammerfest_points::{Order, Stored, Variable};
 
 pub type Variables = BTreeMap<&'static str, String>;
 
+/// A text as the player reads it: one space looks like another, and the mark
+/// that opens the score is not seen.
+pub fn as_read(text: &str) -> String {
+    text.replace('\u{a0}', " ").replace('\u{2060}', "")
+}
+
 pub struct LiveSplit {
     segments: usize,
     pub state: TimerState,

@@ -87,28 +87,19 @@
         "split_preview_count": 1,
         "split_time_accuracy": "Seconds",
         "subsplit_display_mode": "CurrentGroupExpanded",
-        "visual_split_count": 16
+        "visual_split_count": 15
+      }
+    },
+    {
+      "BlankSpace": {
+        "background": "Transparent",
+        "size": 18
       }
     },
     {
       "Text": {
-        "background": {
-          "Vertical": [
-            [
-              1.0,
-              1.0,
-              1.0,
-              0.06
-            ],
-            [
-              1.0,
-              1.0,
-              1.0,
-              0.005
-            ]
-          ]
-        },
-        "display_two_rows": false,
+        "background": "Transparent",
+        "display_two_rows": true,
         "left_center_color": null,
         "right_color": null,
         "text": {
@@ -233,6 +224,11 @@
       0.09
     ],
     "timer_font": null,
-    "times_font": null
+    "times_font": {
+      "family": "Hammerfest Points",
+      "style": "normal",
+      "weight": "normal",
+      "stretch": "normal"
+    }
   }
 }

@@ -42,10 +42,14 @@ segments() {
 
 # Kept when they are already there: the record lives in them.
 write_the_splits() {
-    [[ -e "$ROOT/points.lss" ]] && return
+    if [[ -e "$ROOT/points.lss" ]]; then
+        # The name the category had in the first files.
+        sed -i 's|<CategoryName>Points</CategoryName>|<CategoryName>Partie à points</CategoryName>|' "$ROOT/points.lss"
+        return
+    fi
     cat >"$ROOT/points.lss" <<XML
 <?xml version="1.0" encoding="UTF-8"?>
-<Run version="1.7.0"><GameIcon /><GameName>Hammerfest</GameName><CategoryName>Points</CategoryName>
+<Run version="1.7.0"><GameIcon /><GameName>Hammerfest</GameName><CategoryName>Partie à points</CategoryName>
 <Metadata><Run id="" /><Platform usesEmulator="False" /><Region /><Variables /></Metadata>
 <Offset>00:00:00</Offset><AttemptCount>0</AttemptCount><AttemptHistory />
 <Segments>
@@ -54,6 +58,13 @@ $(segments)
 <AutoSplitterSettings><Version>1.0</Version><CustomSettings><Setting id="points_mode" type="bool">True</Setting></CustomSettings></AutoSplitterSettings>
 </Run>
 XML
+}
+
+# LiveSplit One looks for fonts beside its configuration. This one gives its
+# colours to the gap, and its size to the score.
+install_the_font() {
+    mkdir -p "$ROOT/fonts"
+    cp "$REPOSITORY/scripts/points_font.ttf" "$ROOT/fonts/hammerfest-points.ttf"
 }
 
 # LiveSplit One takes the module on its command line by `-a`, and under Linux
@@ -106,6 +117,7 @@ fi
 mkdir -p "$ROOT"
 install_livesplit
 write_the_splits
+install_the_font
 write_the_configuration
 warn_when_memory_is_closed
 warn_when_dialogs_are_missing

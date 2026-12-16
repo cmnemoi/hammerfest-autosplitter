@@ -3,7 +3,7 @@
 use hammerfest_core::{Command, EndSequence, Level, State, World};
 use hammerfest_points::{Kept, Mode, Order, Session};
 
-use crate::livesplit::{LiveSplit, Variables};
+use crate::livesplit::{as_read, LiveSplit, Variables};
 
 /// Two readings of the game in a row: the policy acts on a level read twice.
 const READINGS_THAT_CONFIRM: usize = 2;
@@ -241,10 +241,19 @@ impl Player {
 
     pub fn then_sees(self, name: &str, text: &str) -> Self {
         assert_eq!(
-            self.livesplit.variables.get(name).map(String::as_str),
-            Some(text),
+            self.livesplit
+                .variables
+                .get(name)
+                .map(|shown| as_read(shown)),
+            Some(text.to_string()),
             "{name}"
         );
+        self
+    }
+
+    /// The same, to the last invisible character.
+    pub fn then_is_sent(self, name: &str, text: &str) -> Self {
+        assert_eq!(self.livesplit.variables[name], text, "{name}");
         self
     }
 
@@ -329,7 +338,8 @@ pub struct SeenRow {
 
 impl SeenRow {
     pub fn shows(self, name: &str, text: &str) -> Self {
-        assert_eq!(self.row.get(name).map(String::as_str), Some(text), "{name}");
+        let shown = self.row.get(name).map(|shown| as_read(shown));
+        assert_eq!(shown, Some(text.to_string()), "{name}");
         self
     }
 

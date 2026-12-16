@@ -22,10 +22,11 @@ pub enum Progress {
 }
 
 impl Variable {
+    /// @spec points::the-layout-colours-and-enlarges
     pub fn score(total: Option<i64>) -> Self {
         Self {
             name: "Score",
-            text: points_or_dash(total),
+            text: format!("{SHOWN_LARGE}{}", points_or_dash(total)),
         }
     }
 
@@ -75,6 +76,13 @@ impl Variable {
 const UNKNOWN: &str = "-";
 /// The sign LiveSplit puts in front of a negative time.
 const MINUS: char = '−';
+/// Opens the score, and is not seen: a word joiner. It tells the font of the
+/// layout to show the number as large as a timer. A space would not do, since
+/// LiveSplit One cuts the ones that open a text.
+const SHOWN_LARGE: char = '\u{2060}';
+/// Between two groups of digits. The font of the layout gives one colour to a
+/// whole number, and a plain space would end it.
+const NO_BREAK_SPACE: char = '\u{a0}';
 const DIGITS_IN_A_GROUP: usize = 3;
 
 fn points_or_dash(points: Option<i64>) -> String {
@@ -100,7 +108,7 @@ fn spaced(points: i64) -> String {
     for (index, digit) in digits.chars().enumerate() {
         let digits_left = digits.len() - index;
         if index > 0 && digits_left.is_multiple_of(DIGITS_IN_A_GROUP) {
-            text.push(' ');
+            text.push(NO_BREAK_SPACE);
         }
         text.push(digit);
     }

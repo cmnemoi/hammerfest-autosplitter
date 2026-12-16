@@ -24,6 +24,7 @@ over this page when the two differ.
 | `points::what-is-kept-survives-a-restart` | done |
 | `points::the-gap-is-at-the-same-level` | done |
 | `points::the-end-of-a-game-is-told` | done |
+| `points::the-layout-colours-and-enlarges` | done |
 
 `mise run progress` prints that table.
 
@@ -305,3 +306,10 @@ existed. The code no longer makes the difference, and none survives.
 
 Mutation, for this rule and the new gap: 39 mutants, 1 survivor. It is
 equivalent: a gap of zero has its own text, so `> 0` and `>= 0` are the same.
+
+### `points::the-layout-colours-and-enlarges`: the layout colours the gap, and enlarges the score
+
+| | id | given | then |
+| --- | --- | --- | --- |
+| I | `points.shown::the-score-is-marked` | 1 200 points, or a score that is unknown | `Score` opens with a word joiner, U+2060, that nobody sees |
+| I | `points.shown::a-number-is-never-broken` | 1 234 567 points | the groups are held by no-break spaces, U+00A0 |
