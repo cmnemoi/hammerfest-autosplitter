@@ -1,6 +1,6 @@
 [package]
 name = "hammerfest-points"
-version = "1.4.0"
+version = "1.5.0"
 edition = "2021"
 
 # The points mode, with no runtime and no memory access, like the core. A race

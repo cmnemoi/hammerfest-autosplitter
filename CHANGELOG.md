@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.5.0](https://github.com/cmnemoi/hammerfest-autosplitter/compare/v1.4.0...v1.5.0) (2026-12-17)
+
+
+### Features
+
+* compare each level with the record, and tell the end of a game ([8361216](https://github.com/cmnemoi/hammerfest-autosplitter/commit/8361216482740fc454a690a95d38005e9ec5715d))
+* count the points of each level ([da354ff](https://github.com/cmnemoi/hammerfest-autosplitter/commit/da354ff4a9aac224edeb0c3c73bfc5fbbe30a950))
+* judge each game played for points against the record ([32aed69](https://github.com/cmnemoi/hammerfest-autosplitter/commit/32aed69c8780ca4100620def5ed97c189b04f990))
+* keep the best of each level ([3225d19](https://github.com/cmnemoi/hammerfest-autosplitter/commit/3225d19e6b301efad84519053ebe709c904e2ed5))
+* keep the record and the bests in the splits file ([dcbd35f](https://github.com/cmnemoi/hammerfest-autosplitter/commit/dcbd35f2184c18613fcc92c1a69050070d502395))
+* keep the table on the screen when a game played for points ends ([5104be3](https://github.com/cmnemoi/hammerfest-autosplitter/commit/5104be356aceb9c61e1a93951f3ad1879adf276d))
+* read the score of the first player ([d3385c5](https://github.com/cmnemoi/hammerfest-autosplitter/commit/d3385c5ead6e58702d0f82d8842ecc4dade02ed8))
+* show the gap in green or red, and the score as large as a timer ([f8d2d4e](https://github.com/cmnemoi/hammerfest-autosplitter/commit/f8d2d4e610d18aaae448d964afe021dd4e935799))
+* show the gap to the record ([93d7f73](https://github.com/cmnemoi/hammerfest-autosplitter/commit/93d7f73288c5454d38dacaee31903ce09e9e6bf6))
+* show the points in LiveSplit for Windows ([c6ff3c4](https://github.com/cmnemoi/hammerfest-autosplitter/commit/c6ff3c4476c4146e73aa31a60a81e1aea5e2c5b8))
+* show the score of a game played for points ([e99bb8a](https://github.com/cmnemoi/hammerfest-autosplitter/commit/e99bb8a7bf2bd6c1f5314ac67a3699d9792f1b2a))
+* speak French to a player who plays for points ([29b618f](https://github.com/cmnemoi/hammerfest-autosplitter/commit/29b618fb8f89065b524356c6343ab803d79fa280))
+
+
+### Bug Fixes
+
+* halve the size of the score ([1a906af](https://github.com/cmnemoi/hammerfest-autosplitter/commit/1a906af5cbf59c33e4f3549a45f0ac4212fd7f5a))
+* reset the timer when the player leaves a game played for points ([e5a1b93](https://github.com/cmnemoi/hammerfest-autosplitter/commit/e5a1b9302e1afba3041a7c04ba6a29d5fd964998))
+
 ## [1.4.0](https://github.com/cmnemoi/hammerfest-autosplitter/compare/v1.3.0...v1.4.0) (2026-09-27)
 
 
