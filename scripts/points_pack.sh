@@ -36,6 +36,7 @@ mkdir -p "$PACK"
 cp "$TARGET/bin/LiveSplit.HammerfestPoints/release/LiveSplit.HammerfestPoints.dll" "$PACK"
 cp "$REPOSITORY/src/windows/player/points.lss" "$PACK/hammerfest-points.lss"
 cp "$REPOSITORY/src/windows/player/points.lsl" "$PACK/hammerfest-points.lsl"
-windows_text "$REPOSITORY/src/windows/player/LISEZ-MOI.txt" >"$PACK/LISEZ-MOI.txt"
+windows_text "$REPOSITORY/src/windows/player/LISEZ-MOI.md" >"$PACK/LISEZ-MOI.md"
+cp -r "$REPOSITORY/src/windows/player/images" "$PACK"
 (cd "$PACK/.." && uv run --no-project python -m zipfile -c "$ZIP" hammerfest-points)
 echo "$ZIP"

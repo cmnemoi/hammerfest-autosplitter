@@ -10,7 +10,7 @@ The exact rules are in [the points mode spec](../specs/points-mode.md).
 ## Turn it on
 
 On Windows, install `hammerfest-points.zip`: the steps are in
-[its LISEZ-MOI](../../src/windows/player/LISEZ-MOI.txt), in French.
+[its LISEZ-MOI](../../src/windows/player/LISEZ-MOI.md), in French.
 `mise run pack:points` makes that zip, and each release carries it.
 
 On Linux, one command does all of this: see [Run it on Linux](run-on-linux.md).
