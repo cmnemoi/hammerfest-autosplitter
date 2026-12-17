@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "hammerfest-autosplitter"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "asr",
  "dlmalloc",
@@ -110,18 +110,18 @@ dependencies = [
 
 [[package]]
 name = "hammerfest-core"
-version = "1.4.0"
+version = "1.5.0"
 
 [[package]]
 name = "hammerfest-points"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "hammerfest-core",
 ]
 
 [[package]]
 name = "hammerfest-process"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "asr",
  "hammerfest-reader",
@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "hammerfest-reader"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "flate2",
  "hammerfest-core",
