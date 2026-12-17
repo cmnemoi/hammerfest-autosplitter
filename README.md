@@ -4,78 +4,72 @@
 [![Continuous Delivery](https://github.com/cmnemoi/hammerfest-autosplitter/actions/workflows/continuous-delivery.yml/badge.svg)](https://github.com/cmnemoi/hammerfest-autosplitter/actions/workflows/continuous-delivery.yml)
 [![Coverage](https://codecov.io/gh/cmnemoi/hammerfest-autosplitter/graph/badge.svg)](https://codecov.io/gh/cmnemoi/hammerfest-autosplitter)
 
-A LiveSplit autosplitter for [Hammerfest / Eternalfest](https://eternalfest.net/). It starts
-the timer when level 0 appears, splits on every level crossed, splits once more
-at the elevator that ends the run, and resets when the game is over.
+A LiveSplit autosplitter for [Hammerfest and Eternalfest](https://eternalfest.net).
+It starts the timer on level 0, splits on each level and on the final elevator,
+and resets after a game over.
 
-## How to use it
+## Speedrun
 
-The autosplitter is available directly in LiveSplit. You do not need to download a file.
+LiveSplit already knows the autosplitter: you have nothing to download.
 
-1. **Edit Splits**, and set **Game Name** to `Hammerfest`;
-2. click **Activate**;
-3. right click -> **Compare Against -> Game Time**.
+1. Right click › **Edit Splits**, type `Hammerfest` as **Game Name**, and click **Activate**.
+2. Right click › **Compare Against › Game Time**. Skip it and the big timer shows
+   real time, which starts a few hundred milliseconds late.
 
 ![LiveSplit Splits Editor with the Hammerfest autosplitter](docs/splits-editor.png)
 
-Do not skip step 3. The big timer shows *real time*, which starts a few
-hundred milliseconds late. The *gametime* channel carries the correct time.
+Play in Eternaltwin, in [Eternalfest Desktop](https://github.com/cmnemoi/eternalfest-desktop),
+or on eternalfest.net in Firefox with the [Ruffle extension](https://addons.mozilla.org/firefox/addon/ruffle_rs/).
+Keep one game open at a time.
 
-Then start a game: in EternalTwin, in Eternalfest Desktop, which plays it in
-Adobe's Flash projector or in [Ruffle](https://ruffle.rs), or on
-[eternalfest.net](https://eternalfest.net) in Firefox with the
-[Ruffle extension](https://addons.mozilla.org/firefox/addon/ruffle_rs/).
-Start **one** game, in **one** player: when several run, the autosplitter reads
-EternalTwin first, then the Flash projector, then Ruffle, then Firefox, and
-says so in its log. The Windows Flash projector was checked under Wine only.
+On Linux and macOS, LiveSplit runs as LiveSplit One Druid: see
+[Run it on Linux](docs/how-to/run-on-linux.md) and [Run it on macOS](docs/how-to/run-on-macos.md).
+[Tested setups](docs/tested-setups.md) lists where it ran against a real game.
 
-To play for points and not for time, turn on **Mode points** in the settings of
-the autosplitter: see [Play for points](docs/how-to/play-for-points.md).
-On Linux, see [Run it on Linux](docs/how-to/run-on-linux.md).
+## Play for points
 
-The autosplitter has been tested on:
+LiveSplit shows the points of each level, the gap to your best game, and your score.
 
-- Windows, Eternaltwin 1.0.0
-- macOS ARM, Eternaltwin 0.6.6 (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- Linux x64, Eternaltwin 1.0.0 (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- Linux x64, Firefox ESR 140 with the Ruffle extension 0.6.0 on eternalfest.net (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- Linux x64, [Eternalfest Desktop 0.1.0](https://github.com/cmnemoi/eternalfest-desktop#install) with Ruffle 0.6.0 (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- Linux x64, Eternalfest Desktop after 0.3.0 with Adobe's Flash projector 32.0.0.465 (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- macOS ARM, Eternalfest Desktop 0.5.0 with Adobe's Flash projector 32.0.0.465 under Rosetta 2 (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
-- Linux x64, Adobe's Windows Flash projector 32.0.0.465 under Wine 10.0, as Eternalfest Desktop starts it on Windows (needs [LiveSplit One Druid](https://github.com/AlexKnauth/livesplit-one-druid) to run)
+- **Windows**: download [hammerfest-points.zip](../../releases/latest/download/hammerfest-points.zip)
+  and follow its [LISEZ-MOI](src/windows/player/LISEZ-MOI.md), in French.
+- **Linux**: see [Play for points](docs/how-to/play-for-points.md).
 
-## How to contribute
+## Development
 
-You need [mise](https://mise.jdx.dev) to interact with this repository.
+Requirements: [mise](https://mise.jdx.dev). Every project command is a mise task (`mise tasks` lists them):
 
 ```sh
-mise run build    # Build the autosplitter for Livesplit
-mise run test:unit  # Run the fast tests, in about a second
-mise run test     # Run every test, the replays of real captures included
-mise run check    # Check for code issues
+mise run build       # the autosplitter, in target/wasm32-unknown-unknown/release
+mise run test:unit   # the fast tests, about a second
+mise run test        # every test, replays of real captures included
+mise run check       # lint and static analysis
+mise run pack:points # the zip for points on Windows, in target/windows
 ```
 
-On Windows you also need a C++ linker :
+On Windows, the build needs a C++ linker:
 
 ```sh
 winget install Microsoft.VisualStudio.2022.BuildTools \
   --override "--quiet --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 ```
 
-[asr-debugger](https://github.com/LiveSplit/asr-debugger) reloads the module by
-itself when the file changes. Leave it open, and build again:
+[asr-debugger](https://github.com/LiveSplit/asr-debugger) reloads the module each
+time you build it again:
 
 ```sh
-tools/asr-debugger.exe \
-  target/wasm32-unknown-unknown/release/hammerfest_autosplitter.wasm
+tools/asr-debugger.exe target/wasm32-unknown-unknown/release/hammerfest_autosplitter.wasm
 ```
 
-Start at [docs/index.md](docs/index.md). It covers what the autosplitter does,
-the four jobs it is made of, where each one lives, and what is still open.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org).
+[release-please](https://github.com/googleapis/release-please) keeps a release
+pull request open; merging it publishes the release, and LiveSplit downloads it
+at the next activation.
 
-## Credits
+- [How it works](docs/index.md): start here.
+- [Specs](docs/specs): behaviors carry stable IDs such as `{#points::the-mode-is-a-choice}`,
+  referenced from tests and code with `@spec`.
 
-This autosplitter and retro-engineering code are published under the [Apache 2.0 License](LICENSE).
+## License
 
-Some retro-engineering code and artefacts like `vendor/hf.map.json` comes from [Eternalfest](https://gitlab.com/eternalfest),
-MIT.
+[Apache 2.0](LICENSE). Some reverse-engineering code and artefacts, such as
+`vendor/hf.map.json`, come from [Eternalfest](https://gitlab.com/eternalfest), MIT.
