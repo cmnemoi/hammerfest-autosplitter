@@ -8,6 +8,8 @@ updates:
     groups:
       uv:
         patterns: ["*"]
+        # Major versions get their own pull request: one that breaks does not block the others.
+        update-types: [minor, patch]
   - package-ecosystem: nuget
     directories:
       - /src/windows/component
@@ -17,3 +19,5 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+        # Major versions get their own pull request: one that breaks does not block the others.
+        update-types: [minor, patch]
